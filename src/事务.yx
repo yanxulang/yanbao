@@ -27,8 +27,14 @@
 法 PowerShell（脚本：文，参数列：列<文>）：典 则
     令 命令 为「& { 」加 脚本 加「 }」；
     逐 参数 于 参数列 则 置 命令 为 命令 加「 」加 PowerShell参数（参数）；终
-    定 调用：列<文> 为【「-NoProfile」，「-NonInteractive」，「-ExecutionPolicy」，「Bypass」，「-Command」，命令】；
-    归 进程.执行（「powershell.exe」，调用，环境.当前目录（），30000）；
+    定 跨平台调用：列<文> 为【「-NoProfile」，「-NonInteractive」，「-InputFormat」，「None」，「-Command」，命令】；
+    试 则
+        归 进程.执行（「pwsh」，跨平台调用，环境.当前目录（），60000）；
+    救 错误 则
+        若 非 文字.始于（错误.消息，「PROCESS_SPAWN」）则 抛 错误.消息；终
+    终
+    定 调用：列<文> 为【「-NoProfile」，「-NonInteractive」，「-InputFormat」，「None」，「-ExecutionPolicy」，「Bypass」，「-Command」，命令】；
+    归 进程.执行（「powershell.exe」，调用，环境.当前目录（），60000）；
 终
 
 公 法 规范路径（位置：文）：文 则
