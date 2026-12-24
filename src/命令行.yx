@@ -40,11 +40,11 @@
     若 命令 等于「remove」则 归「yanbao remove <依赖别名> [选项]」；终
     若 命令 等于「install」则 归「yanbao install [--manifest-path <目录>] [--offline]」；终
     若 命令 等于「update」则 归「yanbao update [--dry-run] [--offline] [选项]」；终
-    若 命令 等于「check」则 归「yanbao check [--manifest-path <目录>] [--workspace]」；终
-    若 命令 等于「test」则 归「yanbao test [--manifest-path <目录>] [--workspace] [--json]」；终
+    若 命令 等于「check」则 归「yanbao check [--manifest-path <目录>] [--workspace] [--keep-going]」；终
+    若 命令 等于「test」则 归「yanbao test [--manifest-path <目录>] [--workspace] [--keep-going] [--json]」；终
     若 命令 等于「run」则 归「yanbao run [--manifest-path <目录>] [-- <程序参数>...]」；终
-    若 命令 等于「build」则 归「yanbao build [--release] [--standalone|--bundle] [选项]」；终
-    若 命令 等于「bundle」则 归「yanbao bundle [--release] [选项]」；终
+    若 命令 等于「build」则 归「yanbao build [--release] [--standalone|--bundle] [--workspace] [--keep-going] [选项]」；终
+    若 命令 等于「bundle」则 归「yanbao bundle [--release] [--workspace] [--keep-going] [选项]」；终
     若 命令 等于「clean」则 归「yanbao clean [--manifest-path <目录>] [--workspace]」；终
     若 命令 等于「tree」则 归「yanbao tree [--manifest-path <目录>] [--offline]」；终
     若 命令 等于「why」则 归「yanbao why <依赖> [--manifest-path <目录>] [--offline]」；终
@@ -65,13 +65,14 @@
     若 命令 等于「install」则 归【「--help」，「-h」，「--offline」，「--workspace」】；终
     若 命令 等于「update」则 归【「--help」，「-h」，「--offline」，「--workspace」，「--dry-run」】；终
     若 命令 等于「outdated」或 命令 等于「tree」或 命令 等于「why」则 归【「--help」，「-h」，「--offline」】；终
-    若 命令 等于「check」或 命令 等于「clean」则 归【「--help」，「-h」，「--workspace」】；终
-    若 命令 等于「test」则 归【「--help」，「-h」，「--workspace」，「--json」】；终
+    若 命令 等于「check」则 归【「--help」，「-h」，「--workspace」，「--keep-going」，「--继续执行」】；终
+    若 命令 等于「clean」则 归【「--help」，「-h」，「--workspace」】；终
+    若 命令 等于「test」则 归【「--help」，「-h」，「--workspace」，「--keep-going」，「--继续执行」，「--json」】；终
     若 命令 等于「build」则
-        归【「--help」，「-h」，「--workspace」，「--standalone」，「--bundle」，「--应用包」，「--gui」，「--图形」，「--release」】；
+        归【「--help」，「-h」，「--workspace」，「--keep-going」，「--继续执行」，「--standalone」，「--bundle」，「--应用包」，「--gui」，「--图形」，「--release」】；
     终
     若 命令 等于「bundle」则
-        归【「--help」，「-h」，「--workspace」，「--bundle」，「--应用包」，「--gui」，「--图形」，「--release」】；
+        归【「--help」，「-h」，「--workspace」，「--keep-going」，「--继续执行」，「--bundle」，「--应用包」，「--gui」，「--图形」，「--release」】；
     终
     若 命令 等于「pack」或 命令 等于「vendor」则 归【「--help」，「-h」，「--offline」】；终
     若 命令 等于「audit」则 归【「--help」，「-h」，「--offline」，「--deny-warnings」，「--json」】；终
@@ -108,6 +109,9 @@
     终
     若 含项（已见，「--recover」）且 含项（已见，「--恢复」）则
         参数错误（「CLI004」，「--recover 与 --恢复是同一选项，不能同时使用」，命令）；
+    终
+    若 含项（已见，「--keep-going」）且 含项（已见，「--继续执行」）则
+        参数错误（「CLI004」，「--keep-going 与 --继续执行是同一选项，不能同时使用」，命令）；
     终
     若 命令 等于「audit」则
         若 含项（已见，「--deny-level」）且 含项（已见，「--拒绝级别」）则 参数错误（「CLI004」，「--deny-level 与 --拒绝级别是同一选项」，命令）；终

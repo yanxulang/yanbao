@@ -49,4 +49,4 @@ jq -e --arg version "$actual_version" '
 export YANXU_BIN
 project_root="${YANBAO_ROOT:-.}"
 "$YANXU_BIN" check "$project_root/src/主.yx"
-"$YANXU_BIN" test "$project_root/tests"
+"$YANXU_BIN" test "$project_root/tests" --timeout 60000

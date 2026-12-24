@@ -94,6 +94,7 @@ jobs:
             scripts/generate-sbom.sh scripts/generate-build-metadata.sh \
             scripts/test-build-metadata-compiler.sh \
             scripts/test-audit-capability-negotiation.sh \
+            scripts/test-workspace-keep-going.sh \
             scripts/release-latest-policy.sh scripts/test-release-latest-policy.sh \
             scripts/verify-release-sbom.sh scripts/test-release-sbom-binding.sh
           sh scripts/test-build-metadata-compiler.sh
@@ -151,6 +152,9 @@ jobs:
         env:
           YANXU_EXPECTED_VERSION: ${{ matrix.channel == 'minimum' && needs.toolchain-versions.outputs.minimum_version || matrix.channel == 'stable' && needs.toolchain-versions.outputs.stable_version || '' }}
         run: sh scripts/verify-toolchain.sh
+      - name: 验证工作区 --keep-going 与逐项进度事件
+        shell: bash
+        run: sh scripts/test-workspace-keep-going.sh "$YANXU_BIN"
       - name: 验证审计能力协商失败关闭
         if: matrix.channel == 'minimum'
         shell: bash
@@ -291,6 +295,7 @@ jobs:
             scripts/generate-sbom.sh scripts/generate-build-metadata.sh \
             scripts/test-build-metadata-compiler.sh \
             scripts/test-audit-capability-negotiation.sh \
+            scripts/test-workspace-keep-going.sh \
             scripts/release-latest-policy.sh scripts/test-release-latest-policy.sh \
             scripts/verify-release-sbom.sh scripts/test-release-sbom-binding.sh
           jq -e '."$id" == "https://yanxu.dev/schemas/yanbao-cli-output-v1.json"' schemas/yanbao-cli-output-v1.json >/dev/null
@@ -351,7 +356,7 @@ jobs:
         run: |
           set -euo pipefail
           "$YANXU_BIN" check src/主.yx
-          "$YANXU_BIN" test tests
+          "$YANXU_BIN" test tests --timeout 60000
       - name: 编译并验证独立应用
         shell: bash
         run: |
@@ -593,9 +598,9 @@ jobs:
           mkdir -p "$audit_native_dependency/src" "$audit_native_dependency/native"
           printf '%s\n' 'native audit fixture' > "$audit_native_dependency/native/backend.bin"
           if command -v sha256sum >/dev/null 2>&1; then
-            native_checksum="$(sha256sum "$audit_native_dependency/native/backend.bin" | awk '{print $1}')"
+            native_checksum="$(sha256sum < "$audit_native_dependency/native/backend.bin" | awk '{print $1}')"
           else
-            native_checksum="$(shasum -a 256 "$audit_native_dependency/native/backend.bin" | awk '{print $1}')"
+            native_checksum="$(shasum -a 256 < "$audit_native_dependency/native/backend.bin" | awk '{print $1}')"
           fi
           native_size="$(wc -c < "$audit_native_dependency/native/backend.bin" | tr -d ' ')"
           case "$RUNNER_OS" in
@@ -668,8 +673,12 @@ jobs:
             > "$transaction_root/dependency-failure.json" 2> "$transaction_root/dependency-failure.log"
           dependency_failure_status=$?
           set -e
-          test "$dependency_failure_status" -eq 1
-          jq -e 'any(.diagnostics[]; .code == "TXN900")' "$transaction_root/dependency-failure.json" >/dev/null
+          if [[ "$dependency_failure_status" -ne 1 ]] || ! jq -e 'any(.diagnostics[]; .code == "TXN900")' "$transaction_root/dependency-failure.json" >/dev/null; then
+            echo "dependency_after_resolve 失败断言未满足 (status=$dependency_failure_status)" >&2
+            cat "$transaction_root/dependency-failure.json" >&2 || true
+            cat "$transaction_root/dependency-failure.log" >&2 || true
+            exit 1
+          fi
           cmp "$transaction_project/言序.toml" "$transaction_root/manifest.original"
           cmp "$transaction_project/言序.lock" "$transaction_root/lock.original"
           test ! -e "$transaction_project/.yanxu/yanbao-transaction"
@@ -681,8 +690,12 @@ jobs:
             > "$transaction_root/dependency-interrupt.json" 2> "$transaction_root/dependency-interrupt.log"
           dependency_interrupt_status=$?
           set -e
-          test "$dependency_interrupt_status" -eq 1
-          test -f "$transaction_project/.yanxu/yanbao-transaction/journal.json"
+          if [[ "$dependency_interrupt_status" -ne 1 ]] || [[ ! -f "$transaction_project/.yanxu/yanbao-transaction/journal.json" ]]; then
+            echo "dependency_after_resolve_interrupt 未按预期保留日志 (status=$dependency_interrupt_status)" >&2
+            cat "$transaction_root/dependency-interrupt.json" >&2 || true
+            cat "$transaction_root/dependency-interrupt.log" >&2 || true
+            exit 1
+          fi
           cp "$transaction_project/言序.toml" "$transaction_root/manifest.transaction"
           printf '%s\n' 'concurrent manifest replacement' > "$transaction_project/言序.toml"
           set +e
@@ -691,8 +704,12 @@ jobs:
             > "$transaction_root/concurrent-rejected.json" 2> "$transaction_root/concurrent-rejected.log"
           concurrent_status=$?
           set -e
-          test "$concurrent_status" -eq 1
-          jq -e 'any(.diagnostics[]; .code == "TXN005")' "$transaction_root/concurrent-rejected.json" >/dev/null
+          if [[ "$concurrent_status" -ne 1 ]] || ! jq -e 'any(.diagnostics[]; .code == "TXN005")' "$transaction_root/concurrent-rejected.json" >/dev/null; then
+            echo "TXN005 并发替换拦截断言未满足 (status=$concurrent_status)" >&2
+            cat "$transaction_root/concurrent-rejected.json" >&2 || true
+            cat "$transaction_root/concurrent-rejected.log" >&2 || true
+            exit 1
+          fi
           test -f "$transaction_project/.yanxu/yanbao-transaction/journal.json"
           cp "$transaction_root/manifest.transaction" "$transaction_project/言序.toml"
           set +e
@@ -700,8 +717,12 @@ jobs:
             > "$transaction_root/blocked.json" 2> "$transaction_root/blocked.log"
           blocked_status=$?
           set -e
-          test "$blocked_status" -eq 1
-          jq -e 'any(.diagnostics[]; .code == "TXN001")' "$transaction_root/blocked.json" >/dev/null
+          if [[ "$blocked_status" -ne 1 ]] || ! jq -e 'any(.diagnostics[]; .code == "TXN001")' "$transaction_root/blocked.json" >/dev/null; then
+            echo "TXN001 doctor 阻塞断言未满足 (status=$blocked_status)" >&2
+            cat "$transaction_root/blocked.json" >&2 || true
+            cat "$transaction_root/blocked.log" >&2 || true
+            exit 1
+          fi
           YANXU_BIN="$YANXU_BIN" "$app" add transaction_dep --path "$transaction_dependency" \
             --manifest-path "$transaction_project" --offline --recover --message-format json \
             > "$transaction_root/dependency-recovered.json"
@@ -766,9 +787,9 @@ jobs:
           checksum="$fixture/yanbao-${{ matrix.target }}.sha256"
           tar -C "$payload" -czf "$archive" yanbao yanbao-app
           if command -v sha256sum >/dev/null 2>&1; then
-            digest="$(sha256sum "$archive" | awk '{print $1}')"
+            digest="$(sha256sum < "$archive" | awk '{print $1}')"
           else
-            digest="$(shasum -a 256 "$archive" | awk '{print $1}')"
+            digest="$(shasum -a 256 < "$archive" | awk '{print $1}')"
           fi
           printf '%s  %s\n' "$digest" "$(basename "$archive")" > "$checksum"
           incomplete="$fixture/incomplete"

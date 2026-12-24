@@ -41,3 +41,19 @@
 试 则 输出.配置（「version」，【「--message-format」，「--help」】）；
 救 错误 则 置 缺值失败 为 真；测试.断言（文字.始于（错误.消息，「[CLI003]」），「格式缺值须使用 CLI003」）；终
 测试.断言（缺值失败，「格式缺值必须失败」）；
+
+输出.配置（「check」，【「--message-format」，「json」】）；
+输出.设置命令（「check」）；输出.设置阶段（「check」）；输出.设置项目根（「/tmp/ws」）；
+输出.项目进度（「/tmp/ws/a」，「started」，1，2，空，空）；
+输出.项目进度（「/tmp/ws/a」，「passed」，1，2，12，空）；
+输出.项目进度（「/tmp/ws/b」，「started」，2，2，空，空）；
+输出.项目进度（「/tmp/ws/b」，「failed」，2，2，5，「语法错误」）；
+输出.设置工作区汇总（2，1，1，真）；
+定 批次结果 为 输出.结果（假，1）；
+测试.相等（长度（批次结果【「projects」】），2）；
+测试.相等（批次结果【「projects」】【0】【「status」】，「passed」）；
+测试.相等（批次结果【「projects」】【1】【「status」】，「failed」）；
+测试.相等（批次结果【「workspace_summary」】【「total」】，2）；
+测试.相等（批次结果【「workspace_summary」】【「passed」】，1）；
+测试.相等（批次结果【「workspace_summary」】【「failed」】，1）；
+测试.断言（批次结果【「workspace_summary」】【「keep_going」】，「keep_going 标志须为真」）；

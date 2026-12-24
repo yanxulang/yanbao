@@ -6,7 +6,8 @@
     { "$ref": "#/$defs/message_event" },
     { "$ref": "#/$defs/diagnostic_event" },
     { "$ref": "#/$defs/change_event" },
-    { "$ref": "#/$defs/artifact_event" }
+    { "$ref": "#/$defs/artifact_event" },
+    { "$ref": "#/$defs/project_event" }
   ],
   "$defs": {
     "base": {
@@ -65,6 +66,30 @@
       },
       "additionalProperties": false
     },
+    "project_progress": {
+      "type": "object",
+      "required": ["path", "status", "index", "total", "duration_ms", "error"],
+      "properties": {
+        "path": { "type": "string" },
+        "status": { "enum": ["started", "passed", "failed"] },
+        "index": { "type": "integer", "minimum": 1 },
+        "total": { "type": "integer", "minimum": 1 },
+        "duration_ms": { "type": ["number", "null"], "minimum": 0 },
+        "error": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "workspace_summary": {
+      "type": "object",
+      "required": ["total", "passed", "failed", "keep_going"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "keep_going": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
     "result": {
       "allOf": [
         { "$ref": "#/$defs/base" },
@@ -81,7 +106,9 @@
             "changes": { "type": "array", "items": { "$ref": "#/$defs/change" } },
             "artifacts": { "type": "array", "items": { "$ref": "#/$defs/artifact" } },
             "duration_ms": { "type": "number", "minimum": 0 },
-            "messages": { "type": "array", "items": { "$ref": "#/$defs/message" } }
+            "messages": { "type": "array", "items": { "$ref": "#/$defs/message" } },
+            "projects": { "type": "array", "items": { "$ref": "#/$defs/project_progress" } },
+            "workspace_summary": { "$ref": "#/$defs/workspace_summary" }
           }
         }
       ],
@@ -142,6 +169,21 @@
             "type": { "const": "artifact" },
             "phase": { "type": "string" },
             "artifact": { "$ref": "#/$defs/artifact" }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "project_event": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "required": ["phase", "project"],
+          "properties": {
+            "type": { "const": "project" },
+            "phase": { "type": "string" },
+            "project": { "$ref": "#/$defs/project_progress" }
           }
         }
       ],
