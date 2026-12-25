@@ -1,5 +1,33 @@
 # 变更记录
 
+## 0.7.0
+
+### 大型工作区与批处理
+
+- 全量 12 个工作区命令（`install`/`update`/`check`/`test`/`build`/`bundle`/`clean`/`doctor`/`outdated`/`pack`/`vendor`/`audit`）接入统一项目批次调度，支持默认失败即停与`--keep-going`/`--继续执行`，并在单项目模式下保持向后兼容的输出结构。
+- 新增可重复选项`--member`/`--成员`（支持按成员名称或相对路径精确过滤），不存在的成员目标返回明确 CLI 诊断。
+- 结构化输出补充工作区逐项状态（`projects`）、工作区汇总（`workspace_summary`）以及 JSON Lines 逐项`project`开始/通过/失败事件，严格遵循版本 1 Schema。
+- `src/核心.yx`新增单次进程内工作区与项目元数据缓存：工作区批处理首轮预热成员列表与清单信息，后续成员过滤与各项执行直接命中缓存，避免百成员工作区成倍派生`inspect`子进程（已通过 105 成员大型工作区压力测试）。
+
+### 模块化架构与跨平台稳健性
+
+- 将原先集中于`src/主.yx`的命令实现按职责拆分为`src/工程初始化.yx`、`src/依赖命令.yx`、`src/构建命令.yx`、`src/事务.yx`等清晰模块，入口`src/主.yx`从 53.9 KB 精简至 9.6 KB，并补充独立模块回归规格`tests/命令模块.yx`。
+- 修复 Windows MSYS2 `sha256sum` 校验、长路径前缀（`\\?\`）规范化（`TXN004`）与 Windows ARM64 原生 PowerShell 超时问题；补齐`pack → 本地索引 → add → vendor → offline → 撤回/漏洞 audit`全链路离线闭环测试。
+- 全量通过三通道（最低兼容 `yanxu 1.1.17`、当前稳定 `yanxu 1.2.1`、开发主线）与六平台原生独立应用门禁（含 `get.yanxu.dev` `yanxu-gui 1.0.2` 端到端验收）。
+
+### 兼容与安装
+
+- 最低运行环境保持为言序 1.1.17；完整安全审计仍要求言序 1.1.18+ 提供的十二项能力声明。清单格式 2、锁文件格式 2、工程协议 1、输出 Schema 1、YXB 与原生 ABI 均保持向后兼容，0.6.x 项目无需迁移。
+
+macOS 与 Linux 可固定安装本版本：
+
+```sh
+curl -fsSL https://get.yanxu.dev/yanbao | YANBAO_VERSION=0.7.0 sh
+```
+
+Windows PowerShell 可先设置`$env:YANBAO_VERSION = "0.7.0"`，再运行
+`irm https://get.yanxu.dev/yanbao/windows | iex`。
+
 ## 0.6.1
 
 ### 审计与诊断
