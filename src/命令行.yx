@@ -38,22 +38,22 @@
     若 命令 等于「new」则 归「yanbao new/init [目录] [--name <名称>] [--gui] [--force]」；终
     若 命令 等于「add」则 归「yanbao add <包名> [--git|--path|--registry <来源>] [选项]」；终
     若 命令 等于「remove」则 归「yanbao remove <依赖别名> [选项]」；终
-    若 命令 等于「install」则 归「yanbao install [--manifest-path <目录>] [--offline]」；终
-    若 命令 等于「update」则 归「yanbao update [--dry-run] [--offline] [选项]」；终
-    若 命令 等于「check」则 归「yanbao check [--manifest-path <目录>] [--workspace] [--keep-going]」；终
-    若 命令 等于「test」则 归「yanbao test [--manifest-path <目录>] [--workspace] [--keep-going] [--json]」；终
+    若 命令 等于「install」则 归「yanbao install [--manifest-path <目录>] [--offline] [--workspace] [--member <成员>] [--keep-going]」；终
+    若 命令 等于「update」则 归「yanbao update [--dry-run] [--offline] [--workspace] [--member <成员>] [--keep-going] [选项]」；终
+    若 命令 等于「check」则 归「yanbao check [--manifest-path <目录>] [--workspace] [--member <成员>] [--keep-going]」；终
+    若 命令 等于「test」则 归「yanbao test [--manifest-path <目录>] [--workspace] [--member <成员>] [--keep-going] [--json]」；终
     若 命令 等于「run」则 归「yanbao run [--manifest-path <目录>] [-- <程序参数>...]」；终
-    若 命令 等于「build」则 归「yanbao build [--release] [--standalone|--bundle] [--workspace] [--keep-going] [选项]」；终
-    若 命令 等于「bundle」则 归「yanbao bundle [--release] [--workspace] [--keep-going] [选项]」；终
-    若 命令 等于「clean」则 归「yanbao clean [--manifest-path <目录>] [--workspace]」；终
+    若 命令 等于「build」则 归「yanbao build [--release] [--standalone|--bundle] [--workspace] [--member <成员>] [--keep-going] [选项]」；终
+    若 命令 等于「bundle」则 归「yanbao bundle [--release] [--workspace] [--member <成员>] [--keep-going] [选项]」；终
+    若 命令 等于「clean」则 归「yanbao clean [--manifest-path <目录>] [--workspace] [--member <成员>] [--keep-going]」；终
     若 命令 等于「tree」则 归「yanbao tree [--manifest-path <目录>] [--offline]」；终
     若 命令 等于「why」则 归「yanbao why <依赖> [--manifest-path <目录>] [--offline]」；终
-    若 命令 等于「doctor」则 归「yanbao doctor [--manifest-path <目录>]」；终
+    若 命令 等于「doctor」则 归「yanbao doctor [--manifest-path <目录>] [--workspace] [--member <成员>] [--keep-going]」；终
     若 命令 等于「doc」则 归「yanbao doc [--manifest-path <目录>] [-o <文件>]」；终
-    若 命令 等于「outdated」则 归「yanbao outdated [--manifest-path <目录>] [--offline]」；终
-    若 命令 等于「pack」则 归「yanbao pack [--manifest-path <目录>] [-o <文件>] [--offline]」；终
-    若 命令 等于「vendor」则 归「yanbao vendor [--manifest-path <目录>] [-o <目录>] [--offline]」；终
-    若 命令 等于「audit」则 归「yanbao audit [--deny-level <级别>] [--suppress <CODE@到期日@原因>] [选项]」；终
+    若 命令 等于「outdated」则 归「yanbao outdated [--manifest-path <目录>] [--offline] [--workspace] [--member <成员>] [--keep-going]」；终
+    若 命令 等于「pack」则 归「yanbao pack [--manifest-path <目录>] [-o <文件>] [--offline] [--workspace] [--member <成员>] [--keep-going]」；终
+    若 命令 等于「vendor」则 归「yanbao vendor [--manifest-path <目录>] [-o <目录>] [--offline] [--workspace] [--member <成员>] [--keep-going]」；终
+    若 命令 等于「audit」则 归「yanbao audit [--deny-level <级别>] [--suppress <CODE@到期日@原因>] [--workspace] [--member <成员>] [--keep-going] [选项]」；终
     若 命令 等于「version」则 归「yanbao version」；终
     若 命令 等于「help」则 归「yanbao help [命令]」；终
     归「yanbao <命令> [选项]」；
@@ -62,11 +62,14 @@
 公 法 旗标列（命令：文）：列<文> 则
     若 命令 等于「new」则 归【「--help」，「-h」，「--gui」，「--图形」，「--force」，「--offline」，「--recover」，「--恢复」】；终
     若 命令 等于「add」或 命令 等于「remove」则 归【「--help」，「-h」，「--dev」，「--no-lock」，「--offline」，「--recover」，「--恢复」】；终
-    若 命令 等于「install」则 归【「--help」，「-h」，「--offline」，「--workspace」】；终
-    若 命令 等于「update」则 归【「--help」，「-h」，「--offline」，「--workspace」，「--dry-run」】；终
-    若 命令 等于「outdated」或 命令 等于「tree」或 命令 等于「why」则 归【「--help」，「-h」，「--offline」】；终
-    若 命令 等于「check」则 归【「--help」，「-h」，「--workspace」，「--keep-going」，「--继续执行」】；终
-    若 命令 等于「clean」则 归【「--help」，「-h」，「--workspace」】；终
+    若 命令 等于「install」或 命令 等于「outdated」或 命令 等于「pack」或 命令 等于「vendor」则
+        归【「--help」，「-h」，「--offline」，「--workspace」，「--keep-going」，「--继续执行」】；
+    终
+    若 命令 等于「update」则 归【「--help」，「-h」，「--offline」，「--workspace」，「--keep-going」，「--继续执行」，「--dry-run」】；终
+    若 命令 等于「tree」或 命令 等于「why」则 归【「--help」，「-h」，「--offline」】；终
+    若 命令 等于「check」或 命令 等于「clean」或 命令 等于「doctor」则
+        归【「--help」，「-h」，「--workspace」，「--keep-going」，「--继续执行」】；
+    终
     若 命令 等于「test」则 归【「--help」，「-h」，「--workspace」，「--keep-going」，「--继续执行」，「--json」】；终
     若 命令 等于「build」则
         归【「--help」，「-h」，「--workspace」，「--keep-going」，「--继续执行」，「--standalone」，「--bundle」，「--应用包」，「--gui」，「--图形」，「--release」】；
@@ -74,17 +77,22 @@
     若 命令 等于「bundle」则
         归【「--help」，「-h」，「--workspace」，「--keep-going」，「--继续执行」，「--bundle」，「--应用包」，「--gui」，「--图形」，「--release」】；
     终
-    若 命令 等于「pack」或 命令 等于「vendor」则 归【「--help」，「-h」，「--offline」】；终
-    若 命令 等于「audit」则 归【「--help」，「-h」，「--offline」，「--deny-warnings」，「--json」】；终
+    若 命令 等于「audit」则
+        归【「--help」，「-h」，「--offline」，「--workspace」，「--keep-going」，「--继续执行」，「--deny-warnings」，「--json」】；
+    终
     归【「--help」，「-h」】；
 终
 
 公 法 值选项列（命令：文）：列<文> 则
     若 命令 等于「new」则 归【「--name」，「--gui-path」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；终
     若 命令 等于「add」则 归【「--manifest-path」，「--git」，「--path」，「--registry」，「--package」，「--version」，「--rev」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；终
-    若 命令 等于「build」或 命令 等于「bundle」则 归【「--manifest-path」，「-o」，「--runtime」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；终
-    若 命令 等于「doc」或 命令 等于「pack」或 命令 等于「vendor」则 归【「--manifest-path」，「-o」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；终
-    若 命令 等于「audit」则 归【「--manifest-path」，「--deny-level」，「--拒绝级别」，「--suppress」，「--抑制」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；终
+    若 命令 等于「build」或 命令 等于「bundle」则 归【「--manifest-path」，「-o」，「--runtime」，「--member」，「--成员」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；终
+    若 命令 等于「pack」或 命令 等于「vendor」则 归【「--manifest-path」，「-o」，「--member」，「--成员」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；终
+    若 命令 等于「doc」则 归【「--manifest-path」，「-o」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；终
+    若 命令 等于「audit」则 归【「--manifest-path」，「--deny-level」，「--拒绝级别」，「--suppress」，「--抑制」，「--member」，「--成员」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；终
+    若 命令 等于「install」或 命令 等于「update」或 命令 等于「check」或 命令 等于「test」或 命令 等于「clean」或 命令 等于「doctor」或 命令 等于「outdated」则
+        归【「--manifest-path」，「--member」，「--成员」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
+    终
     若 命令 等于「help」则 归【「--message-format」，「--消息格式」】；终
     若 命令 等于「version」则 归【「--timeout」，「--超时」，「--message-format」，「--消息格式」】；终
     归【「--manifest-path」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
@@ -113,6 +121,12 @@
     若 含项（已见，「--keep-going」）且 含项（已见，「--继续执行」）则
         参数错误（「CLI004」，「--keep-going 与 --继续执行是同一选项，不能同时使用」，命令）；
     终
+    若（含项（已见，「--member」）或 含项（已见，「--成员」））且 非 含项（已见，「--workspace」）则
+        参数错误（「CLI004」，「--member/--成员 必须与 --workspace 同时使用」，命令）；
+    终
+    若 含项（已见，「--workspace」）且 含项（已见，「-o」）则
+        参数错误（「CLI004」，「--workspace 不能与单一输出路径 -o 同时使用」，命令）；
+    终
     若 命令 等于「audit」则
         若 含项（已见，「--deny-level」）且 含项（已见，「--拒绝级别」）则 参数错误（「CLI004」，「--deny-level 与 --拒绝级别是同一选项」，命令）；终
         若 含项（已见，「--deny-warnings」）且（含项（已见，「--deny-level」）或 含项（已见，「--拒绝级别」））则 参数错误（「CLI004」，「--deny-warnings 与 --deny-level/--拒绝级别冲突」，命令）；终
@@ -132,6 +146,7 @@
 终
 
 法 可重复值选项（命令：文，名称：文）：理 则
+    若 名称 等于「--member」或 名称 等于「--成员」则 归 真；终
     归 命令 等于「audit」且（名称 等于「--suppress」或 名称 等于「--抑制」）；
 终
 

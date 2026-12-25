@@ -201,3 +201,29 @@
 测试.相等（本地言窗【「source」】，「path」）；
 测试.相等（本地言窗【「source_value」】，「../yanxu-gui」）；
 测试.相等（本地言窗【「version」】，「^1.0」）；
+
+定 多选 为 核心.多值选项（【「--member」，「alpha」，「--成员」，「members/beta」，「--」，「--member」，「ignored」】，【「--member」，「--成员」】）；
+测试.相等（长度（多选），2）；
+测试.相等（多选【0】，「alpha」）；
+测试.相等（多选【1】，「members/beta」）；
+
+定 虚拟工作区 为【
+    {「name」：「ws-root」，「root」：「/ws」}，
+    {「name」：「alpha」，「root」：「/ws/members/alpha」}，
+    {「name」：「beta」，「root」：「/ws/members/beta」}
+】；
+定 选中 为 核心.筛选工作区项目（「/ws」，虚拟工作区，【「beta」，「./members/alpha/」，「alpha」】）；
+测试.相等（长度（选中），2）；
+测试.相等（选中【0】【「name」】，「alpha」）；
+测试.相等（选中【1】【「name」】，「beta」）；
+
+令 缺成员失败 为 假；
+试 则
+    核心.筛选工作区项目（「/ws」，虚拟工作区，【「missing」】）；
+救 错误 则
+    置 缺成员失败 为 真；
+    测试.断言（文字.始于（错误.消息，「[WORKSPACE_MEMBER_NOT_FOUND]」），「缺失工作区成员须报告稳定错误代码」）；
+终
+测试.断言（缺成员失败，「缺失工作区成员必须失败」）；
+核心.清除缓存（）；
+
