@@ -1,0 +1,333 @@
+引「标准:文件」为 文件；
+
+引「标准:JSON」为 JSON；
+
+引「标准:路径」为 路径；
+
+引「标准:文字」为 文字；
+
+引「核心.yx」为 核心；
+
+引「输出.yx」为 输出；
+
+引「事务.yx」为 事务；
+
+法 使用恢复（参数列：列<文>）：理 则
+    归 （核心.有参数（参数列，「--recover」） 或 核心.有参数（参数列，「--恢复」））；
+终
+
+法 文件符合（位置：文，应存在：理，期望：文）：理 则
+    若 应存在 则
+        归 （文件.存在（位置） 且 （文件.读取（位置） 等于 期望））；
+    终
+    归 非 文件.存在（位置）；
+终
+
+法 验证依赖恢复文件（位置：文，原先存在：理，原文：文，期望存在：理，期望：文） 则
+    若 （非 文件符合（位置，原先存在，原文） 且 非 文件符合（位置，期望存在，期望）） 则
+        抛 （「[TXN005] 事务文件已被并发修改：」 加 位置）；
+    终
+终
+
+法 恢复依赖事务（布局：典） 则
+    定 日志 为 事务.读日志（布局）；
+    若 非 （日志 是 典） 则
+        抛 「[TXN004] 项目事务缺少恢复日志」；
+    终
+    事务.验证日志字段（日志，【「schema_version」，「kind」，「action」，「phase」，「target」，「manifest」，「manifest_existed」，「manifest_original」，「manifest_expected_existed」，「manifest_expected」，「lock」，「lock_existed」，「lock_original」，「lock_expected_existed」，「lock_expected」，「yanxu_dir_existed」】）；
+    若 （日志【「schema_version」】 不等于 1） 则
+        抛 「[TXN004] 不支持的事务日志版本」；
+    终
+    若 （（（（（非 （日志【「kind」】 是 文） 或 非 （日志【「action」】 是 文）） 或 非 （日志【「phase」】 是 文）） 或 非 （日志【「target」】 是 文）） 或 非 （日志【「manifest」】 是 文）） 或 非 （日志【「lock」】 是 文）） 则
+        抛 「[TXN004] 依赖事务日志类型无效」；
+    终
+    若 （（（非 （日志【「manifest_original」】 是 文） 或 非 （日志【「manifest_expected」】 是 文）） 或 非 （日志【「lock_original」】 是 文）） 或 非 （日志【「lock_expected」】 是 文）） 则
+        抛 「[TXN004] 依赖事务文本字段无效」；
+    终
+    若 （（（（非 （日志【「manifest_existed」】 是 理） 或 非 （日志【「manifest_expected_existed」】 是 理）） 或 非 （日志【「lock_existed」】 是 理）） 或 非 （日志【「lock_expected_existed」】 是 理）） 或 非 （日志【「yanxu_dir_existed」】 是 理）） 则
+        抛 「[TXN004] 依赖事务布尔字段无效」；
+    终
+    若 （日志【「kind」】 不等于 「dependency」） 则
+        抛 「[TXN004] 事务类型不匹配」；
+    终
+    若 非 核心.列含（【「add」，「remove」】，日志【「action」】） 则
+        抛 「[TXN004] 依赖事务动作无效」；
+    终
+    若 非 核心.列含（【「prepared」，「planned」，「edited」，「resolving」，「resolved」，「committed」】，日志【「phase」】） 则
+        抛 「[TXN004] 依赖事务阶段无效」；
+    终
+    若 （非 日志【「manifest_existed」】 或 非 日志【「manifest_expected_existed」】） 则
+        抛 「[TXN004] 依赖事务必须保留已有清单」；
+    终
+    若 （（（日志【「target」】 不等于 布局【「target」】） 或 （日志【「manifest」】 不等于 路径.合并（布局【「target」】，「言序.toml」））） 或 （日志【「lock」】 不等于 路径.合并（布局【「target」】，「言序.lock」））） 则
+        抛 「[TXN004] 依赖事务路径与当前项目不匹配」；
+    终
+    验证依赖恢复文件（日志【「manifest」】，日志【「manifest_existed」】，日志【「manifest_original」】，日志【「manifest_expected_existed」】，日志【「manifest_expected」】）；
+    若 （日志【「phase」】 不等于 「resolving」） 则
+        验证依赖恢复文件（日志【「lock」】，日志【「lock_existed」】，日志【「lock_original」】，日志【「lock_expected_existed」】，日志【「lock_expected」】）；
+    终
+    事务.还原文字文件（日志【「manifest」】，日志【「manifest_existed」】，日志【「manifest_original」】）；
+    事务.还原文字文件（日志【「lock」】，日志【「lock_existed」】，日志【「lock_original」】）；
+    事务.释放（布局）；
+    定 言序目录 为 路径.合并（日志【「target」】，「.yanxu」）；
+    若 （（非 日志【「yanxu_dir_existed」】 且 文件.存在（言序目录）） 且 （长度（文件.目录（言序目录）） 等于 0）） 则
+        文件.删除（言序目录，真）；
+    终
+    输出.变更（「transaction_recovered」，日志【「target」】，（「已恢复未完成的依赖事务：」 加 日志【「target」】），{「phase」：日志【「phase」】，「action」：日志【「action」】}）；
+终
+
+法 准备依赖事务（位置：文，参数列：列<文>，动作：文，请求：典）：典 则
+    令 项目根 为 事务.候选项目根（位置）；
+    事务.确认新项目事务空闲（项目根）；
+    令 布局 为 事务.项目布局（项目根）；
+    若 文件.存在（布局【「lock」】） 则
+        若 非 使用恢复（参数列） 则
+            抛 「[TXN001] 检测到未完成的依赖事务；确认没有其他进程后使用 --recover」；
+        终
+        恢复依赖事务（布局）；
+    终
+    令 信息 为 核心.工程请求（{「operation」：「inspect」，「path」：位置}）；
+    置 项目根 为 信息【「root」】；
+    事务.确认新项目事务空闲（项目根）；
+    置 布局 为 事务.项目布局（项目根）；
+    置 项目根 为 布局【「target」】；
+    若 文件.存在（布局【「lock」】） 则
+        若 非 使用恢复（参数列） 则
+            抛 「[TXN001] 检测到未完成的依赖事务；确认没有其他进程后使用 --recover」；
+        终
+        恢复依赖事务（布局）；
+        置 信息 为 核心.工程请求（{「operation」：「inspect」，「path」：位置}）；
+        置 项目根 为 信息【「root」】；
+        置 布局 为 事务.项目布局（项目根）；
+        置 项目根 为 布局【「target」】；
+    终
+    定 言序目录 为 路径.合并（项目根，「.yanxu」）；
+    定 言序目录存在 为 文件.存在（言序目录）；
+    若 非 事务.取得独占（布局【「lock」】） 则
+        抛 「[TXN001] 另一个项目事务正在运行」；
+    终
+    定 清单 为 路径.合并（项目根，「言序.toml」）；
+    定 锁定 为 路径.合并（项目根，「言序.lock」）；
+    定 锁存在 为 文件.存在（锁定）；
+    令 锁文 为 「」；
+    若 锁存在 则
+        置 锁文 为 文件.读取（锁定）；
+    终
+    定 原清单 为 文件.读取（清单）；
+    定 日志 为 {「schema_version」：1，「kind」：「dependency」，「action」：动作，「phase」：「prepared」，「target」：项目根，「manifest」：清单，「manifest_existed」：真，「manifest_original」：原清单，「manifest_expected_existed」：真，「manifest_expected」：原清单，「lock」：锁定，「lock_existed」：锁存在，「lock_original」：锁文，「lock_expected_existed」：锁存在，「lock_expected」：锁文，「yanxu_dir_existed」：言序目录存在}；
+    令 日志已写 为 假；
+    试 则
+        事务.写日志（布局，日志）；
+        置 日志已写 为 真；
+        定 预览根 为 路径.合并（布局【「lock」】，「preview」）；
+        文件.创建目录（预览根）；
+        定 预览清单 为 路径.合并（预览根，「言序.toml」）；
+        事务.原子写文字（预览清单，原清单）；
+        定 预览请求 为 JSON.解析（JSON.序列化（请求））；
+        置 预览请求【「path」】 为 预览根；
+        核心.工程请求（预览请求）；
+        置 日志【「manifest_expected」】 为 文件.读取（预览清单）；
+        置 日志【「phase」】 为 「planned」；
+        事务.写日志（布局，日志）；
+        事务.故障点（「dependency_planned」）；
+        归 {「layout」：布局，「journal」：日志}；
+    救 错误 则
+        若 日志已写 则
+            若 事务.保留中断现场（） 则
+                抛 错误；
+            终
+            恢复依赖事务（布局）；
+        否则
+            事务.释放（布局）；
+        终
+        抛 错误；
+    终
+终
+
+法 执行依赖事务（上下文：典，请求：典，参数列：列<文>） 则
+    定 布局 为 上下文【「layout」】；
+    定 日志 为 上下文【「journal」】；
+    试 则
+        核心.工程请求（请求）；
+        事务.故障点（「dependency_after_edit」）；
+        若 非 文件符合（日志【「manifest」】，真，日志【「manifest_expected」】） 则
+            抛 「[TXN004] 依赖编辑结果与预演不一致」；
+        终
+        置 日志【「phase」】 为 「edited」；
+        事务.写日志（布局，日志）；
+        事务.故障点（「dependency_edited」）；
+        若 非 核心.有参数（参数列，「--no-lock」） 则
+            置 日志【「phase」】 为 「resolving」；
+            事务.写日志（布局，日志）；
+            事务.故障点（「dependency_resolving」）；
+            核心.工程请求（{「operation」：「resolve」，「path」：日志【「target」】，「offline」：核心.有参数（参数列，「--offline」）}）；
+            事务.故障点（「dependency_after_resolve」）；
+            置 日志【「lock_expected_existed」】 为 文件.存在（日志【「lock」】）；
+            若 日志【「lock_expected_existed」】 则
+                置 日志【「lock_expected」】 为 文件.读取（日志【「lock」】）；
+            否则
+                置 日志【「lock_expected」】 为 「」；
+            终
+            置 日志【「phase」】 为 「resolved」；
+            事务.写日志（布局，日志）；
+            事务.故障点（「dependency_resolved」）；
+        终
+        置 日志【「phase」】 为 「committed」；
+        事务.写日志（布局，日志）；
+        事务.故障点（「dependency_committed」）；
+        事务.释放（布局）；
+    救 错误 则
+        若 事务.保留中断现场（） 则
+            抛 错误；
+        终
+        恢复依赖事务（布局）；
+        抛 错误；
+    终
+终
+
+公 法 添加依赖（参数列：列<文>） 则
+    若 （长度（参数列） 等于 0） 则
+        抛 「加命令须给出包名或 GitHub 仓库」；
+    终
+    定 默认GitHub 为 （（非 核心.有参数（参数列，「--git」） 且 非 核心.有参数（参数列，「--path」）） 且 非 核心.有参数（参数列，「--registry」））；
+    令 GitHub 为 {「alias」：参数列【0】，「package」：参数列【0】，「url」：「」}；
+    若 默认GitHub 则
+        置 GitHub 为 核心.GitHub依赖（参数列【0】）；
+    终
+    令 别名 为 参数列【0】；
+    定 位置 为 核心.项目路径（参数列）；
+    输出.设置项目根（位置）；
+    输出.设置阶段（「edit_dependency」）；
+    令 来源 为 「git」；
+    令 来源值 为 GitHub【「url」】；
+    令 包名 为 GitHub【「package」】；
+    若 默认GitHub 则
+        置 别名 为 GitHub【「alias」】；
+    终
+    若 核心.有参数（参数列，「--registry」） 则
+        置 来源 为 「registry」；
+        置 来源值 为 核心.文字选项（参数列，「--registry」，「」）；
+        置 包名 为 别名；
+    终
+    若 核心.有参数（参数列，「--path」） 则
+        置 来源 为 「path」；
+        置 来源值 为 核心.文字选项（参数列，「--path」，「」）；
+        置 包名 为 别名；
+    终
+    若 核心.有参数（参数列，「--git」） 则
+        置 来源 为 「git」；
+        置 来源值 为 核心.文字选项（参数列，「--git」，「」）；
+        置 包名 为 别名；
+    终
+    定 请求 为 {「operation」：「edit」，「path」：位置，「alias」：别名，「package」：核心.文字选项（参数列，「--package」，包名），「source」：来源，「source_value」：来源值，「version」：核心.文字选项（参数列，「--version」，「」），「revision」：核心.文字选项（参数列，「--rev」，「HEAD」），「development」：核心.有参数（参数列，「--dev」）}；
+    定 事务上下文 为 准备依赖事务（位置，参数列，「add」，请求）；
+    执行依赖事务（事务上下文，请求，参数列）；
+    输出.变更（「dependency_added」，位置，（「已添加依赖：」 加 别名），{「name」：别名，「source」：来源}）；
+终
+
+公 法 移除依赖（参数列：列<文>） 则
+    若 （长度（参数列） 等于 0） 则
+        抛 「移命令须给出依赖别名」；
+    终
+    定 别名 为 参数列【0】；
+    定 位置 为 核心.项目路径（参数列）；
+    输出.设置项目根（位置）；
+    输出.设置阶段（「edit_dependency」）；
+    定 请求 为 {「operation」：「edit」，「path」：位置，「alias」：别名，「remove」：真，「development」：核心.有参数（参数列，「--dev」）}；
+    定 事务上下文 为 准备依赖事务（位置，参数列，「remove」，请求）；
+    执行依赖事务（事务上下文，请求，参数列）；
+    输出.变更（「dependency_removed」，位置，（「已移除依赖：」 加 别名），{「name」：别名}）；
+终
+
+公 法 解析单项（项目：文，参数列：列<文>，更新：理） 则
+    若 （更新 且 核心.有参数（参数列，「--dry-run」）） 则
+        定 计划 为 核心.工程请求（{「operation」：「plan_update」，「path」：项目，「offline」：核心.有参数（参数列，「--offline」）}）；
+        若 非 计划【「changed」】 则
+            输出.消息（（项目 加 「：所有依赖均已是当前可选版本」））；
+        否则
+            逐 变更 于 计划【「changes」】 则
+                输出.变更（变更【「kind」】，项目，（（（「  」 加 变更【「kind」】） 加 「 」） 加 变更【「name」】），变更）；
+            终
+        终
+    否则
+        定 图 为 核心.工程请求（{「operation」：「resolve」，「path」：项目，「offline」：核心.有参数（参数列，「--offline」），「update」：更新}）；
+        输出.变更（「dependencies_resolved」，项目，（项目 加 「：依赖解析完成」），{「package_count」：长度（图【「packages」】），「update」：更新}）；
+        输出.消息（长度（图【「packages」】））；
+    终
+终
+
+公 法 检查过时单项（项目：文，参数列：列<文>） 则
+    定 计划 为 核心.工程请求（{「operation」：「outdated」，「path」：项目，「offline」：核心.有参数（参数列，「--offline」）}）；
+    若 非 计划【「changed」】 则
+        输出.消息（「所有依赖均已是当前可选版本」）；
+        归 空；
+    终
+    逐 变更 于 计划【「changes」】 则
+        输出.变更（变更【「kind」】，项目，（（变更【「kind」】 加 「 」） 加 变更【「name」】），变更）；
+    终
+终
+
+公 法 显示树（参数列：列<文>） 则
+    输出.设置项目根（核心.项目路径（参数列））；
+    输出.设置阶段（「graph」）；
+    定 图 为 核心.工程请求（{「operation」：「graph」，「path」：核心.项目路径（参数列），「offline」：核心.有参数（参数列，「--offline」）}）；
+    输出.消息（图【「root」】）；
+    逐 包 于 图【「packages」】 则
+        输出.消息（（（（（（（「  └─ 」 加 包【「name」】） 加 「@」） 加 包【「version」】） 加 「 [」） 加 包【「id」】） 加 「]」））；
+    终
+终
+
+公 法 解释依赖（参数列：列<文>） 则
+    若 （长度（参数列） 等于 0） 则
+        抛 「因命令须给出依赖别名、包名或锁定 ID」；
+    终
+    输出.设置项目根（核心.项目路径（参数列））；
+    输出.设置阶段（「why」）；
+    定 结果 为 核心.工程请求（{「operation」：「why」，「path」：核心.项目路径（参数列），「target」：参数列【0】，「offline」：核心.有参数（参数列，「--offline」）}）；
+    若 （长度（结果【「paths」】） 等于 0） 则
+        输出.消息（（「依赖图中未找到：」 加 参数列【0】））；
+    终
+    逐 路径项 于 结果【「paths」】 则
+        输出.消息（文字.联结（路径项【「path」】，「 → 」））；
+    终
+终
+
+公 法 打包单项（项目：文，参数列：列<文>） 则
+    定 结果 为 核心.工程请求（{「operation」：「pack」，「path」：项目，「output」：核心.文字选项（参数列，「-o」，「」），「offline」：核心.有参数（参数列，「--offline」）}）；
+    输出.制品（「package」，结果【「path」】，结果【「checksum」】，（「已生成确定性包：」 加 结果【「path」】），结果）；
+    输出.消息（（「SHA-256：」 加 结果【「checksum」】））；
+终
+
+公 法 辖制单项（项目：文，参数列：列<文>） 则
+    定 结果 为 核心.工程请求（{「operation」：「vendor」，「path」：项目，「output」：核心.文字选项（参数列，「-o」，「」），「offline」：核心.有参数（参数列，「--offline」）}）；
+    输出.制品（「vendor_directory」，结果【「path」】，「」，（「已辖制依赖：」 加 结果【「path」】），结果）；
+    输出.消息（长度（结果【「packages」】））；
+终
+
+公 法 是批次命令（命令：文）：理 则
+    归 核心.列含（【「install」，「update」，「outdated」，「pack」，「vendor」】，命令）；
+终
+
+公 法 执行批次单项（阶段：文，项目：文，参数列：列<文>） 则
+    若 （阶段 等于 「install」） 则
+        解析单项（项目，参数列，假）；
+        归 空；
+    终
+    若 （阶段 等于 「update」） 则
+        解析单项（项目，参数列，真）；
+        归 空；
+    终
+    若 （阶段 等于 「outdated」） 则
+        检查过时单项（项目，参数列）；
+        归 空；
+    终
+    若 （阶段 等于 「pack」） 则
+        打包单项（项目，参数列）；
+        归 空；
+    终
+    若 （阶段 等于 「vendor」） 则
+        辖制单项（项目，参数列）；
+        归 空；
+    终
+    抛 （（「不识言包命令“」 加 阶段） 加 「”」）；
+终
