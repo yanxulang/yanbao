@@ -125,7 +125,46 @@
 
 应失败（「不存在的命令」，【】，「CLI001」）；
 
-逐 批次命令 于 【「install」，「update」，「check」，「test」，「build」，「bundle」，「clean」，「doctor」，「outdated」，「pack」，「vendor」，「audit」】 则
-    测试.相等（命令行.解析（批次命令，【「--workspace」，「--keep-going」，「--member」，「a」，「--成员」，「b」】）【「arguments」】【1】，「--keep-going」）；
-    测试.相等（命令行.解析（批次命令，【「--workspace」，「--继续执行」，「--成员」，「a」】）【「arguments」】【1】，「--继续执行」）；
+逐 批次命令 于 【「install」，「update」，「check」，「test」，「build」，「bundle」，「clean」，「doctor」，「outdated」，「pack」，「vendor」，「audit」，「publish」】 则
+    测试.相等（命令行.解析（批次命令，【「--workspace」，「--keep-going」，「--member」，「a」，「--成员」，「b」，「-j」，「4」】）【「arguments」】【1】，「--keep-going」）；
+    测试.相等（命令行.解析（批次命令，【「--workspace」，「--继续执行」，「--成员」，「a」，「--并发」，「2」】）【「arguments」】【1】，「--继续执行」）；
+    测试.相等（命令行.解析（批次命令，【「--jobs」，「8」】）【「arguments」】【1】，「8」）；
 终
+
+测试.相等（命令行.规范命令（「发」），「publish」）；
+
+测试.相等（命令行.规范命令（「发布」），「publish」）；
+
+测试.相等（命令行.规范命令（「撤」），「yank」）；
+
+测试.相等（命令行.规范命令（「撤回」），「yank」）；
+
+定 发布解析 为 命令行.解析（「发布」，【「--registry」，「/tmp/reg」，「--dry-run」，「--offline」】）；
+
+测试.相等（发布解析【「command」】，「publish」）；
+
+测试.相等（发布解析【「arguments」】【1】，「/tmp/reg」）；
+
+定 撤回解析 为 命令行.解析（「撤回」，【「示例包」，「--版本」，「1.0.0」，「--注册表」，「/tmp/reg」，「--撤销」，「--原因」，「恢复」】）；
+
+测试.相等（撤回解析【「command」】，「yank」）；
+
+测试.相等（撤回解析【「arguments」】【0】，「示例包」）；
+
+应失败（「check」，【「-j」，「2」，「--jobs」，「4」】，「CLI004」）；
+
+应失败（「check」，【「--jobs」，「2」，「--并发」，「4」】，「CLI004」）；
+
+应失败（「publish」，【「--registry」，「a」，「--注册表」，「b」】，「CLI004」）；
+
+应失败（「publish」，【「--dry-run」，「--演练」】，「CLI004」）；
+
+应失败（「yank」，【「--version」，「1.0.0」，「--registry」，「a」】，「CLI005」）；
+
+应失败（「yank」，【「pkg」，「--version」，「1.0.0」，「--版本」，「1.0.0」】，「CLI004」）；
+
+应失败（「yank」，【「pkg」，「--undo」，「--撤销」】，「CLI004」）；
+
+应失败（「yank」，【「pkg」，「--reason」，「a」，「--原因」，「b」】，「CLI004」）；
+
+应失败（「tree」，【「-j」，「2」】，「CLI002」）；

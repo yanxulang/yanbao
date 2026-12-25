@@ -77,10 +77,15 @@ yanbao 诊
 
 所有命令支持`--message-format human|json|json-lines`（中文别名`--消息格式`）。`json`只在标准输出写一个最终结果；`json-lines`逐行写消息、诊断、变更、制品与工作区逐项进度（`project`）事件，并以结果事件结束。结果包含 Schema 版本、命令、成功状态、退出码、项目根、阶段、诊断、变更、制品、工作区逐项状态（`projects`）、工作区汇总（`workspace_summary`）和耗时；失败仍以非零进程状态退出，运行时踪迹写入标准错误。正式格式见[`schemas/yanbao-cli-output-v1.json`](schemas/yanbao-cli-output-v1.json)。
 
-`install`、`update`、`check`、`test`、`build`、`bundle`、`clean`、`doctor`、`outdated`、`pack`、`vendor`与`audit`均支持工作区批量执行（`--workspace`），并支持：
+`install`、`update`、`check`、`test`、`build`、`bundle`、`clean`、`doctor`、`outdated`、`pack`、`vendor`、`audit`与`publish`均支持工作区批量执行（`--workspace`），并支持：
 - 可重复的`--member <名称或路径>`（中文别名`--成员`）按成员包名或相对路径精确过滤工作区子集（缺匹配项以`WORKSPACE_MEMBER_NOT_FOUND`失败，未配合`--workspace`或与`-o`并用时以`CLI004`拒绝）；
+- 受控并发参数`-j` / `--jobs` / `--并发 <1..64>`（亦支持`YANBAO_JOBS`环境变量，命令行优先，非法值报`CLI009`，别名冲突报`CLI004`）与基于内部`path`依赖图的确定性拓扑波次调度（`project.wave`与`workspace_summary.jobs`/`effective_jobs`/`waves`），确保跨运行输出与事件顺序完全可复现；
 - `--keep-going`（中文别名`--继续执行`）在单个成员失败后继续执行其余成员并输出完整汇总与`WORKSPACE_PARTIAL_FAILURE`；
 - 进程内工作区与项目元数据缓存，单次批量命令只执行一次`workspace`协议查询，免除每个成员的重复`inspect`子进程开销。
+
+本地与测试注册表闭环支持以下写入命令（出于安全边界，远程 HTTP/HTTPS 公开注册表写入仍以`PUBLISH_REGISTRY_UNSUPPORTED`拒绝）：
+- `yanbao publish --registry <本地目录或 file://> [--dry-run] [--offline] [--workspace]`（中文别名`发布`/`发`）：复用核心`pack`协议生成确定性 `.yxp` 归档与 SHA-256，防覆盖既有版本（`PUBLISH_VERSION_EXISTS`），原子写入`<registry>/<包>/<版本>/`、`<registry>/<包>/archives/<包>-<版本>.yxp`与带显式`yanked`/`vulnerabilities`字段的`index.json`；
+- `yanbao yank <包名> --version <版本> --registry <本地目录或 file://> [--undo] [--reason <原因>] [--dry-run]`（中文别名`撤回`/`撤`）：原子切换本地注册表`index.json`中的`yanked`状态，与`add --registry`、`vendor`、`install --offline`和`audit`（`AUDIT_YANKED`）构成完整离线可复现闭环。
 
 `audit`默认拒绝`critical`和`high`发现，`medium`、`low`与`info`只报告而不改变成功状态。可用`--deny-level critical|high|medium|low|info|none`调整门禁；兼容选项`--deny-warnings`等价于`--deny-level medium`。`audit --json`是该命令的 JSON 输出简写，不能与`--message-format`同时使用。
 
@@ -92,7 +97,7 @@ yanbao 诊
 `build --bundle` 生成 macOS `.app`、Windows GUI 应用目录或 Linux AppDir。开发官方
 多仓工作区时可用 `--gui-path /路径/yanxu-gui` 锁定本地言窗包，普通用户无需此选项。
 
-`outdated`与`update --dry-run`只生成更新计划而不改写锁文件；`pack`生成固定时间戳、顺序和元数据的 `.yxp`；`vendor`复制完整锁定图供脱离原始依赖位置恢复；`audit`复核校验和、来源、许可证、重复版本和原生制品，并按上述门禁策略决定退出状态。
+`outdated`与`update --dry-run`只生成更新计划而不改写锁文件；`pack`生成固定时间戳、顺序和元数据的 `.yxp`；`publish`/`yank`面向本地或`file://`测试注册表提供原子发布与撤回；`vendor`复制完整锁定图供脱离原始依赖位置恢复；`audit`复核校验和、来源、许可证、重复版本和原生制品，并按上述门禁策略决定退出状态。
 
 ## 开发验证
 
