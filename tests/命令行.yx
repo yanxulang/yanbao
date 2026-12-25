@@ -67,14 +67,20 @@
 应失败（「check」，【「--timeout」，「1000」，「--超时」，「2000」】，「CLI004」）；
 应失败（「check」，【「--message-format」，「json」，「--消息格式」，「human」】，「CLI004」）；
 应失败（「check」，【「--keep-going」，「--继续执行」】，「CLI004」）；
-应失败（「clean」，【「--keep-going」】，「CLI002」）；
+应失败（「tree」，【「--keep-going」】，「CLI002」）；
+应失败（「tree」，【「--member」，「a」】，「CLI002」）；
+应失败（「check」，【「--member」，「a」】，「CLI004」）；
+应失败（「check」，【「--成员」，「a」】，「CLI004」）；
+应失败（「build」，【「--workspace」，「-o」，「out.yxb」】，「CLI004」）；
+应失败（「pack」，【「--workspace」，「-o」，「out.tar.gz」】，「CLI004」）；
+应失败（「vendor」，【「--workspace」，「-o」，「vendor」】，「CLI004」）；
 应失败（「new」，【「--recover」，「--恢复」】，「CLI004」）；
 应失败（「audit」，【「--suppress」】，「CLI003」）；
 应失败（「audit」，【「--deny-level」，「high」，「--拒绝级别」，「medium」】，「CLI004」）；
 应失败（「audit」，【「--deny-warnings」，「--deny-level」，「medium」】，「CLI004」）；
 应失败（「audit」，【「--json」，「--message-format」，「json」】，「CLI004」）；
 应失败（「不存在的命令」，【】，「CLI001」）；
-逐 批次命令 于【「check」，「test」，「build」，「bundle」】则
-    测试.相等（命令行.解析（批次命令，【「--workspace」，「--keep-going」】）【「arguments」】【1】，「--keep-going」）；
-    测试.相等（命令行.解析（批次命令，【「--workspace」，「--继续执行」】）【「arguments」】【1】，「--继续执行」）；
+逐 批次命令 于【「install」，「update」，「check」，「test」，「build」，「bundle」，「clean」，「doctor」，「outdated」，「pack」，「vendor」，「audit」】则
+    测试.相等（命令行.解析（批次命令，【「--workspace」，「--keep-going」，「--member」，「a」，「--成员」，「b」】）【「arguments」】【1】，「--keep-going」）；
+    测试.相等（命令行.解析（批次命令，【「--workspace」，「--继续执行」，「--成员」，「a」】）【「arguments」】【1】，「--继续执行」）；
 终

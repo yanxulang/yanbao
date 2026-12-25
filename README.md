@@ -75,7 +75,12 @@ yanbao 诊
 
 所有会启动言序子进程的命令都接受`--timeout <毫秒>`（中文别名`--超时`），也可设置`YANBAO_TIMEOUT`；命令行值优先于环境变量，合法范围为 1 至 86400000 毫秒。默认值按工作负载区分：元数据操作 1 分钟，检查与文档 5 分钟，解析、更新及网络审计 10 分钟，测试、打包与辖制 15 分钟，构建与 Bundle 30 分钟，`run`最多运行 24 小时。超时由言序运行时终止并回收子进程。
 
-所有命令支持`--message-format human|json|json-lines`（中文别名`--消息格式`）。`json`只在标准输出写一个最终结果；`json-lines`逐行写消息、诊断、变更和制品事件，并以结果事件结束。结果包含 Schema 版本、命令、成功状态、退出码、项目根、阶段、诊断、变更、制品和耗时；失败仍以非零进程状态退出，运行时踪迹写入标准错误。正式格式见[`schemas/yanbao-cli-output-v1.json`](schemas/yanbao-cli-output-v1.json)。
+所有命令支持`--message-format human|json|json-lines`（中文别名`--消息格式`）。`json`只在标准输出写一个最终结果；`json-lines`逐行写消息、诊断、变更、制品与工作区逐项进度（`project`）事件，并以结果事件结束。结果包含 Schema 版本、命令、成功状态、退出码、项目根、阶段、诊断、变更、制品、工作区逐项状态（`projects`）、工作区汇总（`workspace_summary`）和耗时；失败仍以非零进程状态退出，运行时踪迹写入标准错误。正式格式见[`schemas/yanbao-cli-output-v1.json`](schemas/yanbao-cli-output-v1.json)。
+
+`install`、`update`、`check`、`test`、`build`、`bundle`、`clean`、`doctor`、`outdated`、`pack`、`vendor`与`audit`均支持工作区批量执行（`--workspace`），并支持：
+- 可重复的`--member <名称或路径>`（中文别名`--成员`）按成员包名或相对路径精确过滤工作区子集（缺匹配项以`WORKSPACE_MEMBER_NOT_FOUND`失败，未配合`--workspace`或与`-o`并用时以`CLI004`拒绝）；
+- `--keep-going`（中文别名`--继续执行`）在单个成员失败后继续执行其余成员并输出完整汇总与`WORKSPACE_PARTIAL_FAILURE`；
+- 进程内工作区与项目元数据缓存，单次批量命令只执行一次`workspace`协议查询，免除每个成员的重复`inspect`子进程开销。
 
 `audit`默认拒绝`critical`和`high`发现，`medium`、`low`与`info`只报告而不改变成功状态。可用`--deny-level critical|high|medium|low|info|none`调整门禁；兼容选项`--deny-warnings`等价于`--deny-level medium`。`audit --json`是该命令的 JSON 输出简写，不能与`--message-format`同时使用。
 

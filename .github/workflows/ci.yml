@@ -95,6 +95,7 @@ jobs:
             scripts/test-build-metadata-compiler.sh \
             scripts/test-audit-capability-negotiation.sh \
             scripts/test-workspace-keep-going.sh \
+            scripts/test-workspace-lifecycle.sh \
             scripts/release-latest-policy.sh scripts/test-release-latest-policy.sh \
             scripts/verify-release-sbom.sh scripts/test-release-sbom-binding.sh
           sh scripts/test-build-metadata-compiler.sh
@@ -155,6 +156,9 @@ jobs:
       - name: 验证工作区 --keep-going 与逐项进度事件
         shell: bash
         run: sh scripts/test-workspace-keep-going.sh "$YANXU_BIN"
+      - name: 验证大工作区缓存、成员过滤与离线供应闭环
+        shell: bash
+        run: sh scripts/test-workspace-lifecycle.sh "$YANXU_BIN"
       - name: 验证审计能力协商失败关闭
         if: matrix.channel == 'minimum'
         shell: bash
