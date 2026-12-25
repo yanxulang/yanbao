@@ -1,0 +1,86 @@
+引「标准:测试」为 测试；
+
+引「标准:文字」为 文字；
+
+引「../src/工作区调度.yx」为 工作区调度；
+
+测试.相等（工作区调度.解析并发数（「1」，「-j」），1）；
+
+测试.相等（工作区调度.解析并发数（「4」，「--jobs」），4）；
+
+测试.相等（工作区调度.解析并发数（「64」，「--并发」），64）；
+
+法 应拒绝并发（原文：文，来源：文） 则
+    令 已失败 为 假；
+    试 则
+        工作区调度.解析并发数（原文，来源）；
+    救 错误 则
+        置 已失败 为 真；
+        测试.断言（文字.始于（错误.消息，「[CLI009]」），「非法并发数须使用 CLI009」）；
+    终
+    测试.断言（已失败，「非法并发数必须失败」）；
+终
+
+应拒绝并发（「0」，「-j」）；
+
+应拒绝并发（「-2」，「--jobs」）；
+
+应拒绝并发（「65」，「--并发」）；
+
+应拒绝并发（「2.5」，「-j」）；
+
+应拒绝并发（「abc」，「YANBAO_JOBS」）；
+
+测试.相等（工作区调度.配置并发数（【「-j」，「8」】），8）；
+
+测试.相等（工作区调度.配置并发数（【「--jobs」，「3」】），3）；
+
+测试.相等（工作区调度.配置并发数（【「--并发」，「6」】），6）；
+
+测试.相等（工作区调度.有效并发数（8，4），1）；
+
+定 空计划 为 工作区调度.规划波次（【】）；
+
+测试.相等（空计划【「wave_count」】，0）；
+
+测试.相等（长度（空计划【「items」】），0）；
+
+定 菱形项目 为 【{「name」：「app」，「root」：「/ws/app」，「dependencies」：{「left」：{「source」：「path」，「source_value」：「../left」}，「right」：{「source」：「path」，「source_value」：「../right」}，「ext」：{「source」：「registry」，「source_value」：「file:///reg」}}，「dev_dependencies」：{}}，{「name」：「left」，「root」：「/ws/left」，「dependencies」：{「base」：{「source」：「path」，「source_value」：「../base」}}，「dev_dependencies」：{}}，{「name」：「right」，「root」：「/ws/right」，「dependencies」：{「base」：{「source」：「path」，「source_value」：「../base」}}，「dev_dependencies」：{}}，{「name」：「base」，「root」：「/ws/base」，「dependencies」：{}，「dev_dependencies」：{}}】；
+
+定 菱形计划 为 工作区调度.规划波次（菱形项目）；
+
+测试.相等（菱形计划【「wave_count」】，3）；
+
+测试.相等（菱形计划【「internal_edges」】，4）；
+
+测试.断言（非 菱形计划【「has_cycle」】，「菱形依赖图不得误判为含环」）；
+
+测试.相等（菱形计划【「items」】【0】【「root」】，「/ws/base」）；
+
+测试.相等（菱形计划【「items」】【0】【「wave」】，1）；
+
+测试.相等（菱形计划【「items」】【1】【「root」】，「/ws/left」）；
+
+测试.相等（菱形计划【「items」】【1】【「wave」】，2）；
+
+测试.相等（菱形计划【「items」】【2】【「root」】，「/ws/right」）；
+
+测试.相等（菱形计划【「items」】【2】【「wave」】，2）；
+
+测试.相等（菱形计划【「items」】【3】【「root」】，「/ws/app」）；
+
+测试.相等（菱形计划【「items」】【3】【「wave」】，3）；
+
+定 环项目 为 【{「name」：「a」，「root」：「/ws/a」，「dependencies」：{「b」：{「source」：「path」，「source_value」：「../b」}}，「dev_dependencies」：{}}，{「name」：「b」，「root」：「/ws/b」，「dependencies」：{「a」：{「source」：「path」，「source_value」：「../a」}}，「dev_dependencies」：{}}】；
+
+定 环计划 为 工作区调度.规划波次（环项目）；
+
+测试.断言（环计划【「has_cycle」】，「循环依赖须安全降级并标记 has_cycle」）；
+
+测试.相等（环计划【「wave_count」】，1）；
+
+测试.相等（长度（环计划【「items」】），2）；
+
+测试.相等（环计划【「items」】【0】【「root」】，「/ws/a」）；
+
+测试.相等（环计划【「items」】【1】【「root」】，「/ws/b」）；

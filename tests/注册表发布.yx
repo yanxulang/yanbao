@@ -1,0 +1,59 @@
+引「标准:测试」为 测试；
+
+引「标准:文字」为 文字；
+
+引「../src/注册表命令.yx」为 注册表命令；
+
+测试.断言（注册表命令.是批次命令（「publish」），「publish 应支持工作区批处理」）；
+
+测试.断言（非 注册表命令.是批次命令（「yank」），「yank 为单注册表版本操作」）；
+
+测试.相等（注册表命令.校验名称段（「demo-lib」，「PUBLISH_PACKAGE_INVALID」，「包名」），「demo-lib」）；
+
+测试.相等（注册表命令.校验名称段（「1.0.0」，「PUBLISH_PACKAGE_INVALID」，「版本」），「1.0.0」）；
+
+法 应拒绝名称（原文：文，代码：文） 则
+    令 已失败 为 假；
+    试 则
+        注册表命令.校验名称段（原文，代码，「包名」）；
+    救 错误 则
+        置 已失败 为 真；
+        测试.断言（文字.始于（错误.消息，（（「[」 加 代码） 加 「]」）），「非法名称须返回稳定错误代码」）；
+    终
+    测试.断言（已失败，「非法名称必须失败」）；
+终
+
+应拒绝名称（「」，「PUBLISH_PACKAGE_INVALID」）；
+
+应拒绝名称（「..」，「PUBLISH_PACKAGE_INVALID」）；
+
+应拒绝名称（「a/b」，「PUBLISH_PACKAGE_INVALID」）；
+
+应拒绝名称（「a\\b」，「PUBLISH_PACKAGE_INVALID」）；
+
+应拒绝名称（「a:b」，「PUBLISH_PACKAGE_INVALID」）；
+
+测试.断言（（长度（注册表命令.解析本地注册表（「file:///tmp/yanbao-reg」，「PUBLISH_REGISTRY_REQUIRED」）） 大于 0），「file:// 本地注册表应被接受」）；
+
+测试.断言（（长度（注册表命令.解析本地注册表（「/tmp/yanbao-reg」，「PUBLISH_REGISTRY_REQUIRED」）） 大于 0），「本地目录注册表应被接受」）；
+
+法 应拒绝注册表（原文：文，缺失码：文，期望码：文） 则
+    令 已失败 为 假；
+    试 则
+        注册表命令.解析本地注册表（原文，缺失码）；
+    救 错误 则
+        置 已失败 为 真；
+        测试.断言（文字.始于（错误.消息，（（「[」 加 期望码） 加 「]」）），「注册表校验须返回稳定错误代码」）；
+    终
+    测试.断言（已失败，「非法注册表必须失败」）；
+终
+
+应拒绝注册表（「」，「PUBLISH_REGISTRY_REQUIRED」，「PUBLISH_REGISTRY_REQUIRED」）；
+
+应拒绝注册表（「https://registry.example.invalid/v1」，「PUBLISH_REGISTRY_REQUIRED」，「PUBLISH_REGISTRY_UNSUPPORTED」）；
+
+应拒绝注册表（「http://127.0.0.1:8080/v1」，「PUBLISH_REGISTRY_REQUIRED」，「PUBLISH_REGISTRY_UNSUPPORTED」）；
+
+应拒绝注册表（「file://remote-host/share」，「PUBLISH_REGISTRY_REQUIRED」，「REGISTRY_PATH_INVALID」）；
+
+应拒绝注册表（「file://」，「PUBLISH_REGISTRY_REQUIRED」，「REGISTRY_PATH_INVALID」）；

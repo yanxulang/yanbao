@@ -144,8 +144,20 @@
     输出事件（{「schema」：「https://yanxu.dev/schemas/yanbao-cli-output-v1.json」，「schema_version」：1，「type」：「project」，「command」：当前命令，「phase」：当前阶段，「project」：项目}）；
 终
 
+公 法 项目波次进度（路径：文，状态：文，序号：数，总数：数，波次：数，耗时，错误消息） 则
+    定 项目 为 {「path」：路径，「status」：状态，「index」：序号，「total」：总数，「wave」：波次，「duration_ms」：耗时，「error」：错误消息}；
+    若 （（状态 等于 「passed」） 或 （状态 等于 「failed」）） 则
+        追加（项目列，项目）；
+    终
+    输出事件（{「schema」：「https://yanxu.dev/schemas/yanbao-cli-output-v1.json」，「schema_version」：1，「type」：「project」，「command」：当前命令，「phase」：当前阶段，「project」：项目}）；
+终
+
 公 法 设置工作区汇总（总数：数，通过数：数，失败数：数，继续执行：理） 则
     置 工作区汇总 为 {「total」：总数，「passed」：通过数，「failed」：失败数，「keep_going」：继续执行}；
+终
+
+公 法 设置工作区汇总调度（总数：数，通过数：数，失败数：数，继续执行：理，请求并发：数，有效并发：数，波次数：数） 则
+    置 工作区汇总 为 {「total」：总数，「passed」：通过数，「failed」：失败数，「keep_going」：继续执行，「jobs」：请求并发，「effective_jobs」：有效并发，「waves」：波次数}；
 终
 
 法 添加诊断（代码：文，严重级别：文，消息：文，文件：文，范围，建议：文，原始退出码，显示人类：理） 则

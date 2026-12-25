@@ -39,12 +39,12 @@
 - [x] 将纯言序 CLI 命令层拆分为独立模块（`工程初始化`/`依赖命令`/`构建命令`/`事务`），入口精简 82% 并保持兼容 `yanxu >= 1.1.17`；
 - [x] 建立 105 成员大型工作区压力、缓存回归及 `pack → 本地索引 → add → vendor → offline → 撤回/漏洞 audit` 闭环测试（三通道 CI 接入）并发布 `0.7.0` 正式版。
 
-## 0.7.1：生态与最终稳定化
+## 0.7.1：工作区波次调度、本地注册表发布撤回与生态收尾（M3 收尾已完成）
 
-- 完成官方生态项目的 resolve/check/test/build/audit/pack/vendor 兼容矩阵；
-- 完善注册表只读元数据、工作区共享锁和离线/vendor 恢复；
-- 稳定工程协议 Schema、版本协商与 LSP 多工作区调用；
-- 完成 P0/P1 清零和发布后安装验证。
+- [x] 受控并发参数（`-j`/`--jobs`/`--并发` 与 `YANBAO_JOBS`）与基于内部 `path` 依赖图的确定性拓扑波次调度（`project.wave`、`workspace_summary.jobs`/`effective_jobs`/`waves`）；
+- [x] 本地目录与 `file://` 测试注册表原子发布（`publish`/`发布`/`发`）与撤回/恢复（`yank`/`撤回`/`撤` + `--undo`/`--dry-run`），与 `add --registry` → `vendor` → `install --offline` → `audit` 构成完整离线可复现闭环；
+- [x] 保持 100% 纯言序实现与 `yanxu >= 1.1.17` 最低兼容通道，不复制 TOML/SemVer/依赖选择逻辑，不开放未经安全评审的远程公开注册表写入；
+- [ ] 推进下一阶段官方生态兼容矩阵、共享锁与 LSP 多工作区联调。
 
 ## 已完成历史
 

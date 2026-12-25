@@ -115,3 +115,29 @@
 测试.相等（批次结果【「workspace_summary」】【「failed」】，1）；
 
 测试.断言（批次结果【「workspace_summary」】【「keep_going」】，「keep_going 标志须为真」）；
+
+输出.配置（「check」，【「--message-format」，「json」】）；
+
+输出.设置命令（「check」）；
+
+输出.设置阶段（「check」）；
+
+输出.设置项目根（「/tmp/ws2」）；
+
+输出.项目波次进度（「/tmp/ws2/base」，「passed」，1，2，1，3，空）；
+
+输出.项目波次进度（「/tmp/ws2/app」，「passed」，2，2，2，4，空）；
+
+输出.设置工作区汇总调度（2，2，0，假，4，1，2）；
+
+定 调度结果 为 输出.结果（真，0）；
+
+测试.相等（调度结果【「projects」】【0】【「wave」】，1）；
+
+测试.相等（调度结果【「projects」】【1】【「wave」】，2）；
+
+测试.相等（调度结果【「workspace_summary」】【「jobs」】，4）；
+
+测试.相等（调度结果【「workspace_summary」】【「effective_jobs」】，1）；
+
+测试.相等（调度结果【「workspace_summary」】【「waves」】，2）；
