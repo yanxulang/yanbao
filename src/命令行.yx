@@ -26,6 +26,9 @@
     若 （（输入 等于 「装」） 或 （输入 等于 「install」）） 则
         归 「install」；
     终
+    若 （（（输入 等于 「卸」） 或 （输入 等于 「卸载」）） 或 （输入 等于 「uninstall」）） 则
+        归 「uninstall」；
+    终
     若 （（输入 等于 「更」） 或 （输入 等于 「update」）） 则
         归 「update」；
     终
@@ -97,7 +100,10 @@
         归 「yanbao remove <依赖别名> [选项]」；
     终
     若 （命令 等于 「install」） 则
-        归 「yanbao install [--manifest-path <目录>] [--offline] [--workspace] [--member <成员>] [-j <1..64>] [--keep-going]」；
+        归 「yanbao install [--manifest-path <目录>] [--offline] [--workspace] [--member <成员>] [-j <1..64>] [--keep-going] | yanbao install -g/--global [目录] [--name <命令名>] [--bin-dir <目录>] [--runtime <路径>] [--force] [--debug]」；
+    终
+    若 （命令 等于 「uninstall」） 则
+        归 「yanbao uninstall <命令名> [--bin-dir <目录>]」；
     终
     若 （命令 等于 「update」） 则
         归 「yanbao update [--dry-run] [--offline] [--workspace] [--member <成员>] [-j <1..64>] [--keep-going] [选项]」；
@@ -169,7 +175,10 @@
     若 （命令 等于 「remove」） 则
         归 【「--help」，「-h」，「--dev」，「--no-lock」，「--offline」，「--recover」，「--恢复」】；
     终
-    若 （（（（命令 等于 「install」） 或 （命令 等于 「outdated」）） 或 （命令 等于 「pack」）） 或 （命令 等于 「vendor」）） 则
+    若 （命令 等于 「install」） 则
+        归 【「--help」，「-h」，「--offline」，「--workspace」，「--keep-going」，「--继续执行」，「-g」，「--global」，「--全局」，「--force」，「--强制」，「--debug」】；
+    终
+    若 （（（命令 等于 「outdated」） 或 （命令 等于 「pack」）） 或 （命令 等于 「vendor」）） 则
         归 【「--help」，「-h」，「--offline」，「--workspace」，「--keep-going」，「--继续执行」】；
     终
     若 （命令 等于 「update」） 则
@@ -227,7 +236,13 @@
     若 （命令 等于 「yank」） 则
         归 【「--registry」，「--注册表」，「--version」，「--版本」，「--reason」，「--原因」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
     终
-    若 （（（（（（（命令 等于 「install」） 或 （命令 等于 「update」）） 或 （命令 等于 「check」）） 或 （命令 等于 「test」）） 或 （命令 等于 「clean」）） 或 （命令 等于 「doctor」）） 或 （命令 等于 「outdated」）） 则
+    若 （命令 等于 「install」） 则
+        归 【「--manifest-path」，「--name」，「--名称」，「--bin-dir」，「--目录」，「--runtime」，「--member」，「--成员」，「-j」，「--jobs」，「--并发」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
+    终
+    若 （命令 等于 「uninstall」） 则
+        归 【「--bin-dir」，「--目录」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
+    终
+    若 （（（（（（命令 等于 「update」） 或 （命令 等于 「check」）） 或 （命令 等于 「test」）） 或 （命令 等于 「clean」）） 或 （命令 等于 「doctor」）） 或 （命令 等于 「outdated」）） 则
         归 【「--manifest-path」，「--member」，「--成员」，「-j」，「--jobs」，「--并发」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
     终
     若 （命令 等于 「help」） 则
@@ -240,14 +255,14 @@
 终
 
 法 最少位置数（命令：文）：数 则
-    若 （（（（命令 等于 「add」） 或 （命令 等于 「remove」）） 或 （命令 等于 「why」）） 或 （命令 等于 「yank」）） 则
+    若 （（（（（命令 等于 「add」） 或 （命令 等于 「remove」）） 或 （命令 等于 「why」）） 或 （命令 等于 「yank」）） 或 （命令 等于 「uninstall」）） 则
         归 1；
     终
     归 0；
 终
 
 法 最多位置数（命令：文）：数 则
-    若 （（（（（（命令 等于 「new」） 或 （命令 等于 「add」）） 或 （命令 等于 「remove」）） 或 （命令 等于 「why」）） 或 （命令 等于 「yank」）） 或 （命令 等于 「help」）） 则
+    若 （（（（（（（（命令 等于 「new」） 或 （命令 等于 「add」）） 或 （命令 等于 「remove」）） 或 （命令 等于 「why」）） 或 （命令 等于 「yank」）） 或 （命令 等于 「install」）） 或 （命令 等于 「uninstall」）） 或 （命令 等于 「help」）） 则
         归 1；
     终
     归 0；
@@ -342,6 +357,41 @@
             参数错误（「CLI004」，「--standalone 与 --bundle/--应用包/--gui/--图形 不能同时使用」，命令）；
         终
     终
+    若 （命令 等于 「install」） 则
+        令 全局旗标数 为 0；
+        逐 名称 于 【「-g」，「--global」，「--全局」】 则
+            若 含项（已见，名称） 则
+                置 全局旗标数 为 （全局旗标数 加 1）；
+            终
+        终
+        若 （全局旗标数 大于 1） 则
+            参数错误（「CLI004」，「-g、--global 与 --全局是同一选项，不能同时使用」，命令）；
+        终
+        定 是全局 为 （全局旗标数 等于 1）；
+        定 有全局专属 为 （（（（（（（含项（已见，「--name」） 或 含项（已见，「--名称」）） 或 含项（已见，「--bin-dir」）） 或 含项（已见，「--目录」）） 或 含项（已见，「--runtime」）） 或 含项（已见，「--force」）） 或 含项（已见，「--强制」）） 或 含项（已见，「--debug」））；
+        若 （有全局专属 且 非 是全局） 则
+            参数错误（「CLI004」，「--name/--bin-dir/--runtime/--force/--debug 必须与 -g/--global/--全局 同时使用」，命令）；
+        终
+        若 （含项（已见，「--name」） 且 含项（已见，「--名称」）） 则
+            参数错误（「CLI004」，「--name 与 --名称是同一选项，不能同时使用」，命令）；
+        终
+        若 （含项（已见，「--bin-dir」） 且 含项（已见，「--目录」）） 则
+            参数错误（「CLI004」，「--bin-dir 与 --目录是同一选项，不能同时使用」，命令）；
+        终
+        若 （含项（已见，「--force」） 且 含项（已见，「--强制」）） 则
+            参数错误（「CLI004」，「--force 与 --强制是同一选项，不能同时使用」，命令）；
+        终
+        若 是全局 则
+            若 （（（（含项（已见，「--workspace」） 或 含项（已见，「--offline」）） 或 含项（已见，「--keep-going」）） 或 含项（已见，「--继续执行」）） 或 （并发选项数 大于 0）） 则
+                参数错误（「CLI004」，「全局安装 -g/--global 不能与 --workspace/--offline/-j/--keep-going 同时使用」，命令）；
+            终
+        终
+    终
+    若 （命令 等于 「uninstall」） 则
+        若 （含项（已见，「--bin-dir」） 且 含项（已见，「--目录」）） 则
+            参数错误（「CLI004」，「--bin-dir 与 --目录是同一选项，不能同时使用」，命令）；
+        终
+    终
 终
 
 法 可重复值选项（命令：文，名称：文）：理 则
@@ -431,6 +481,15 @@
     终
     若 （长度（位置参数） 大于 最多位置数（命令）） 则
         参数错误（「CLI006」，（（（（「命令“」 加 命令） 加 「”收到多余位置参数“」） 加 位置参数【最多位置数（命令）】） 加 「”」），命令）；
+    终
+    若 （（命令 等于 「install」） 且 （长度（位置参数） 大于 0）） 则
+        定 是全局安装 为 （（含项（已见，「-g」） 或 含项（已见，「--global」）） 或 含项（已见，「--全局」））；
+        若 非 是全局安装 则
+            参数错误（「CLI006」，（（「命令“install”收到多余位置参数“」 加 位置参数【0】） 加 「”」），命令）；
+        终
+        若 含项（已见，「--manifest-path」） 则
+            参数错误（「CLI004」，「全局安装位置目录与 --manifest-path 不能同时使用」，命令）；
+        终
     终
     检查冲突（命令，已见）；
     定 规范参数：列<文> 为 【】；

@@ -60,6 +60,8 @@ yanbao 行 -- --once
 yanbao 构 --release
 yanbao 构 --release --standalone
 yanbao 构 --release --bundle
+yanbao 装 -g . --name yanjian
+yanbao 卸载 yanjian
 yanbao 应用包
 yanbao 审 --deny-level medium
 yanbao 审 --suppress 'AUDIT_LICENSE_MISSING@2026-12-31@已复核内部依赖'
@@ -67,7 +69,7 @@ yanbao 清
 yanbao 诊
 ```
 
-英文别名分别为 `new/init/add/remove/install/update/tree/why/check/test/run/build/bundle/clean/doctor`。`new`与`init`等价；`add`使用`--official`/`--官方`（或`--registry official`/`官方`）可直接从官方只读包注册表`https://get.yanxu.dev/packages/v1`按 SHA-256 校验安装全部 24 个官方生态库；不带来源选项时默认从 GitHub 取包：`json`和`yanxu-json`都解析为`yanxulang/yanxu-json`，`other-org/yanxu-json`则直接使用指定组织和仓库。本地别名会省略`yanxu-`前缀；`--package`/`--包`可覆盖仓库内的实际包名，显式`--git`、`--path`和`--registry`/`--注册表`仍可用于自定义来源。
+英文别名分别为 `new/init/add/remove/install/uninstall/update/tree/why/check/test/run/build/bundle/clean/doctor`。`new`与`init`等价；`install -g` / `--global` / `--全局 [目录]` 会编译当前或指定工程为独立可执行文件并安装到全局命令目录（优先级：`--bin-dir` > `YANBAO_BIN_DIR` > `~/.local/bin`，支持 `--name`/`--runtime`/`--force`/`--debug`），配套 `uninstall`（中文别名 `卸载`/`卸`）可安全卸载对应命令。`add`使用`--official`/`--官方`（或`--registry official`/`官方`）可直接从官方只读包注册表`https://get.yanxu.dev/packages/v1`按 SHA-256 校验安装全部 24 个官方生态库；不带来源选项时默认从 GitHub 取包：`json`和`yanxu-json`都解析为`yanxulang/yanxu-json`，`other-org/yanxu-json`则直接使用指定组织和仓库。本地别名会省略`yanxu-`前缀；`--package`/`--包`可覆盖仓库内的实际包名，显式`--git`、`--path`和`--registry`/`--注册表`仍可用于自定义来源。
 
 命令行会在访问工程前严格检查未知选项、缺少的选项值、多余位置参数和互斥选项，并以稳定诊断代码和用法提示失败。`yanbao help <命令>`或`yanbao <命令> --help`可查看子命令选项；只有`run`接受`--`后的原样程序参数。
 
