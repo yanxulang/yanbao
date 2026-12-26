@@ -435,6 +435,18 @@
     归 {「alias」：别名，「package」：仓库，「url」：（（（（「https://github.com/」 加 组织） 加 「/」） 加 仓库） 加 「.git」）}；
 终
 
+公 法 官方注册表地址（）：文 则
+    归 「https://get.yanxu.dev/packages/v1」；
+终
+
+公 法 规范注册表来源（原始：文）：文 则
+    定 值 为 文字.修剪（原始）；
+    若 （（（（值 等于 「official」） 或 （值 等于 「官方」）） 或 （值 等于 「default」）） 或 （值 等于 「默认」）） 则
+        归 官方注册表地址（）；
+    终
+    归 原始；
+终
+
 公 法 言窗依赖请求（位置：文，图形路径：文）：典 则
     定 请求 为 {「operation」：「edit」，「path」：位置，「alias」：「言窗」，「package」：「yanxu-gui」，「version」：「^1.0」，「development」：假}；
     若 （图形路径 不等于 「」） 则
@@ -442,7 +454,7 @@
         置 请求【「source_value」】 为 图形路径；
     否则
         置 请求【「source」】 为 「registry」；
-        置 请求【「source_value」】 为 「https://get.yanxu.dev/packages/v1」；
+        置 请求【「source_value」】 为 官方注册表地址（）；
     终
     归 请求；
 终

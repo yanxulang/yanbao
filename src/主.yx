@@ -23,7 +23,7 @@
 引「注册表命令.yx」为 注册表命令；
 
 法 帮助（） 则
-    输出.消息（「言包 0.7.0——完全使用言序编写的官方工程工具」）；
+    输出.消息（「言包 0.8.0——完全使用言序编写的官方工程工具」）；
     输出.消息（「用法：yanbao <命令> [选项]」）；
     输出.消息（「新/init/new  加/add  移/remove  装/install  更/update」）；
     输出.消息（「查/check  试/test  行/run  构/build  应用包/bundle  清/clean」）；
@@ -33,12 +33,12 @@
     输出.消息（「版/version  显示言包与言序工具链版本」）；
     输出.消息（「通用选项：--timeout <毫秒>  --message-format human|json|json-lines」）；
     输出.消息（「工作区选项：--workspace  --member/--成员 <名或路径>  -j/--jobs/--并发 <1..64>  --keep-going/--继续执行」）；
-    输出.消息（「加/add <包名>  默认取 GitHub 的 yanxulang/yanxu-<包名>」）；
+    输出.消息（「加/add <包名>  默认取 GitHub 的 yanxulang/yanxu-<包名>；使用 --official/--官方 取官方只读注册表」）；
     输出.消息（「             也可使用 <组织>/<仓库> 或显式 --git/--path/--registry」）；
 终
 
 法 版本（工具链：典） 则
-    输出.消息（「言包 0.7.0」）；
+    输出.消息（「言包 0.8.0」）；
     输出.消息（（「言序 」 加 工具链【「yanxu_version」】））；
 终
 

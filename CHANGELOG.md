@@ -1,5 +1,30 @@
 # 变更记录
 
+## 0.8.0
+
+### 官方只读包注册表直连（`get.yanxu.dev`）
+
+- `add`/`加` 新增 `--official` / `--官方` 旗标以及 `--registry official`（`官方`/`default`/`默认`）简写，直接指向官方只读包注册表 `https://get.yanxu.dev/packages/v1`（已接入全部 24 个官方生态库的确定性归档与 SHA-256 校验索引）。
+- `add`/`加` 补齐中文选项别名 `--注册表`、`--包` 与 `--版本`，严格互斥检查（`CLI004`）防止与英文选项或 `--git`/`--path`/`--official` 混用；不带来源选项时继续保持原有 GitHub 短包名默认映射，零破坏向后兼容。
+
+### 工作区并发波次调度与本地注册表闭环（M3 全量收尾）
+
+- 新增 `src/工作区调度.yx`：13 个工作区批量命令支持 `-j` / `--jobs` / `--并发 <1..64>` 与 `YANBAO_JOBS`（命令行优先，非法值报 `CLI009`，别名冲突报 `CLI004`），按成员间 `path` 依赖图执行确定性拓扑波次调度，输出稳定 `project.wave` 与 `workspace_summary.{jobs, effective_jobs, waves}`。
+- 新增 `src/注册表命令.yx`：`publish`（`发布`/`发`）与 `yank`（`撤回`/`撤`，支持 `--undo`/`--dry-run`）为本地目录与 `file://` 测试注册表提供原子发布与撤回闭环，直接复用核心 `pack` 确定性归档与 SHA-256 校验，防覆盖既有版本（`PUBLISH_VERSION_EXISTS`），并明确拒绝未经安全评审的远程公开注册表写入（`PUBLISH_REGISTRY_UNSUPPORTED`）。
+
+### 兼容与安装
+
+- 最低运行环境保持为言序 1.1.17（纯言序实现，无 Rust 业务代码）；完整安全审计仍要求言序 1.1.18+ 提供的十二项能力声明，推荐搭配言序 1.2.1。清单格式 2、锁文件格式 2、工程协议 1、输出 Schema 1、YXB 与原生 ABI 均保持向后兼容。
+
+macOS 与 Linux 可固定安装本版本：
+
+```sh
+curl -fsSL https://get.yanxu.dev/yanbao | YANBAO_VERSION=0.8.0 sh
+```
+
+Windows PowerShell 可先设置`$env:YANBAO_VERSION = "0.8.0"`，再运行
+`irm https://get.yanxu.dev/yanbao/windows | iex`。
+
 ## 0.7.0
 
 ### 大型工作区与批处理

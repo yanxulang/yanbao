@@ -91,7 +91,7 @@
         归 「yanbao new/init [目录] [--name <名称>] [--gui] [--force]」；
     终
     若 （命令 等于 「add」） 则
-        归 「yanbao add <包名> [--git|--path|--registry <来源>] [选项]」；
+        归 「yanbao add <包名> [--official|--git|--path|--registry <来源>] [选项]」；
     终
     若 （命令 等于 「remove」） 则
         归 「yanbao remove <依赖别名> [选项]」；
@@ -163,7 +163,10 @@
     若 （命令 等于 「new」） 则
         归 【「--help」，「-h」，「--gui」，「--图形」，「--force」，「--offline」，「--recover」，「--恢复」】；
     终
-    若 （（命令 等于 「add」） 或 （命令 等于 「remove」）） 则
+    若 （命令 等于 「add」） 则
+        归 【「--help」，「-h」，「--dev」，「--no-lock」，「--offline」，「--recover」，「--恢复」，「--official」，「--官方」】；
+    终
+    若 （命令 等于 「remove」） 则
         归 【「--help」，「-h」，「--dev」，「--no-lock」，「--offline」，「--recover」，「--恢复」】；
     终
     若 （（（（命令 等于 「install」） 或 （命令 等于 「outdated」）） 或 （命令 等于 「pack」）） 或 （命令 等于 「vendor」）） 则
@@ -204,7 +207,7 @@
         归 【「--name」，「--gui-path」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
     终
     若 （命令 等于 「add」） 则
-        归 【「--manifest-path」，「--git」，「--path」，「--registry」，「--package」，「--version」，「--rev」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
+        归 【「--manifest-path」，「--git」，「--path」，「--registry」，「--注册表」，「--package」，「--包」，「--version」，「--版本」，「--rev」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
     终
     若 （（命令 等于 「build」） 或 （命令 等于 「bundle」）） 则
         归 【「--manifest-path」，「-o」，「--runtime」，「--member」，「--成员」，「-j」，「--jobs」，「--并发」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
@@ -307,14 +310,30 @@
         终
     终
     若 （命令 等于 「add」） 则
+        若 （含项（已见，「--official」） 且 含项（已见，「--官方」）） 则
+            参数错误（「CLI004」，「--official 与 --官方是同一选项，不能同时使用」，命令）；
+        终
+        若 （含项（已见，「--package」） 且 含项（已见，「--包」）） 则
+            参数错误（「CLI004」，「--package 与 --包是同一选项，不能同时使用」，命令）；
+        终
+        若 （含项（已见，「--version」） 且 含项（已见，「--版本」）） 则
+            参数错误（「CLI004」，「--version 与 --版本是同一选项，不能同时使用」，命令）；
+        终
         令 来源数 为 0；
-        逐 名称 于 【「--git」，「--path」，「--registry」】 则
-            若 含项（已见，名称） 则
-                置 来源数 为 （来源数 加 1）；
-            终
+        若 含项（已见，「--git」） 则
+            置 来源数 为 （来源数 加 1）；
+        终
+        若 含项（已见，「--path」） 则
+            置 来源数 为 （来源数 加 1）；
+        终
+        若 （含项（已见，「--registry」） 或 含项（已见，「--注册表」）） 则
+            置 来源数 为 （来源数 加 1）；
+        终
+        若 （含项（已见，「--official」） 或 含项（已见，「--官方」）） 则
+            置 来源数 为 （来源数 加 1）；
         终
         若 （来源数 大于 1） 则
-            参数错误（「CLI004」，「--git、--path 与 --registry 互斥」，命令）；
+            参数错误（「CLI004」，「--official、--git、--path 与 --registry 互斥」，命令）；
         终
     终
     若 （（命令 等于 「build」） 或 （命令 等于 「bundle」）） 则

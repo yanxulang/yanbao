@@ -168,3 +168,33 @@
 应失败（「yank」，【「pkg」，「--reason」，「a」，「--原因」，「b」】，「CLI004」）；
 
 应失败（「tree」，【「-j」，「2」】，「CLI002」）；
+
+定 官方添加 为 命令行.解析（「add」，【「yanxu-web」，「--official」，「--version」，「^1.1」】）；
+
+测试.相等（官方添加【「command」】，「add」）；
+
+测试.相等（官方添加【「arguments」】【0】，「yanxu-web」）；
+
+测试.相等（官方添加【「arguments」】【1】，「--official」）；
+
+定 中文官方添加 为 命令行.解析（「加」，【「言验」，「--官方」，「--版本」，「^1.1」】）；
+
+测试.相等（中文官方添加【「command」】，「add」）；
+
+测试.相等（中文官方添加【「arguments」】【1】，「--官方」）；
+
+定 注册表别名添加 为 命令行.解析（「加」，【「web」，「--注册表」，「官方」，「--包」，「yanxu-web」，「--版本」，「^1.1」】）；
+
+测试.相等（注册表别名添加【「arguments」】【2】，「官方」）；
+
+应失败（「add」，【「pkg」，「--official」，「--官方」】，「CLI004」）；
+
+应失败（「add」，【「pkg」，「--official」，「--git」，「https://example.invalid/a.git」】，「CLI004」）；
+
+应失败（「add」，【「pkg」，「--official」，「--registry」，「https://get.yanxu.dev/packages/v1」】，「CLI004」）；
+
+应失败（「add」，【「pkg」，「--package」，「a」，「--包」，「b」】，「CLI004」）；
+
+应失败（「add」，【「pkg」，「--version」，「^1.0」，「--版本」，「^1.1」】，「CLI004」）；
+
+应失败（「remove」，【「pkg」，「--official」】，「CLI002」）；
