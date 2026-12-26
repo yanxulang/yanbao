@@ -249,6 +249,16 @@
 
 测试.相等（注册表言窗【「source_value」】，「https://get.yanxu.dev/packages/v1」）；
 
+测试.相等（核心.官方注册表地址（），「https://get.yanxu.dev/packages/v1」）；
+
+测试.相等（核心.规范注册表来源（「official」），「https://get.yanxu.dev/packages/v1」）；
+
+测试.相等（核心.规范注册表来源（「官方」），「https://get.yanxu.dev/packages/v1」）；
+
+测试.相等（核心.规范注册表来源（「default」），「https://get.yanxu.dev/packages/v1」）；
+
+测试.相等（核心.规范注册表来源（「file:///tmp/reg」），「file:///tmp/reg」）；
+
 测试.断言（非 注册表言窗【「development」】，「言窗应写入普通依赖」）；
 
 定 本地言窗 为 核心.言窗依赖请求（「暂存项目」，「../yanxu-gui」）；

@@ -44,6 +44,8 @@ yanxu src/主.yx -- doctor
 
 ```sh
 yanbao 新 我的项目 --name 示例
+yanbao 加 yanxu-web --official --version "^1.1"
+yanbao 加 言验 --官方 --版本 "^1.1"
 yanbao 加 json
 yanbao 加 yanxu-json
 yanbao 加 other-org/yanxu-json
@@ -65,7 +67,7 @@ yanbao 清
 yanbao 诊
 ```
 
-英文别名分别为 `new/init/add/remove/install/update/tree/why/check/test/run/build/bundle/clean/doctor`。`new`与`init`等价；`add`默认从 GitHub 取包：`json`和`yanxu-json`都解析为`yanxulang/yanxu-json`，`other-org/yanxu-json`则直接使用指定组织和仓库。本地别名会省略`yanxu-`前缀；`--package`可覆盖仓库内的实际包名。显式`--git`、`--path`和`--registry`仍可用于自定义来源。
+英文别名分别为 `new/init/add/remove/install/update/tree/why/check/test/run/build/bundle/clean/doctor`。`new`与`init`等价；`add`使用`--official`/`--官方`（或`--registry official`/`官方`）可直接从官方只读包注册表`https://get.yanxu.dev/packages/v1`按 SHA-256 校验安装全部 24 个官方生态库；不带来源选项时默认从 GitHub 取包：`json`和`yanxu-json`都解析为`yanxulang/yanxu-json`，`other-org/yanxu-json`则直接使用指定组织和仓库。本地别名会省略`yanxu-`前缀；`--package`/`--包`可覆盖仓库内的实际包名，显式`--git`、`--path`和`--registry`/`--注册表`仍可用于自定义来源。
 
 命令行会在访问工程前严格检查未知选项、缺少的选项值、多余位置参数和互斥选项，并以稳定诊断代码和用法提示失败。`yanbao help <命令>`或`yanbao <命令> --help`可查看子命令选项；只有`run`接受`--`后的原样程序参数。
 
