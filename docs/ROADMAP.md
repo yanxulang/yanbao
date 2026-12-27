@@ -39,13 +39,18 @@
 - [x] 将纯言序 CLI 命令层拆分为独立模块（`工程初始化`/`依赖命令`/`构建命令`/`事务`），入口精简 82% 并保持兼容 `yanxu >= 1.1.17`；
 - [x] 建立 105 成员大型工作区压力、缓存回归及 `pack → 本地索引 → add → vendor → offline → 撤回/漏洞 audit` 闭环测试（三通道 CI 接入）并发布 `0.7.0` 正式版。
 
-## 0.8.0：官方只读注册表直连、波次并发与本地注册表闭环（当前发布线）
+## 0.8.0：官方只读注册表直连、波次并发与本地注册表闭环（已完成）
 
 - [x] 受控并发参数（`-j`/`--jobs`/`--并发` 与 `YANBAO_JOBS`）与基于内部 `path` 依赖图的确定性拓扑波次调度（`project.wave`、`workspace_summary.jobs`/`effective_jobs`/`waves`）；
 - [x] 本地目录与 `file://` 测试注册表原子发布（`publish`/`发布`/`发`）与撤回/恢复（`yank`/`撤回`/`撤` + `--undo`/`--dry-run`），与 `add --registry` → `vendor` → `install --offline` → `audit` 构成完整离线可复现闭环；
 - [x] 直连官方只读包注册表 `https://get.yanxu.dev/packages/v1`（24 个官方生态库确定性归档与 SHA-256 索引），新增 `add --official`/`--官方`、`--registry official`/`官方` 及 `--注册表`/`--包`/`--版本` 中文别名；
-- [x] 保持 100% 纯言序实现与 `yanxu >= 1.1.17` 最低兼容通道，不复制 TOML/SemVer/依赖选择逻辑，不开放未经安全评审的远程公开注册表写入；
-- [ ] 推进下一阶段官方生态兼容矩阵、共享锁与 LSP 多工作区联调。
+- [x] 保持 100% 纯言序实现与 `yanxu >= 1.1.17` 最低兼容通道，不复制 TOML/SemVer/依赖选择逻辑，不开放未经安全评审的远程公开注册表写入。
+
+## 0.9.0：全局独立 CLI 安装与卸载（当前发布线）
+
+- [x] 新增 `install -g`/`--global`/`--全局` 与 `uninstall`/`卸载`/`卸`，支持 `--name`/`--bin-dir`/`--runtime`/`--force`/`--debug`、路径穿越防线与 Windows `.exe` 自动补全；
+- [x] `build --standalone` 透传 `--runtime` 并无缝配合言序 1.3.0 精简 `yanxu-runtime`；
+- [ ] 推进下一阶段 stdin 工程协议通道、工作区统一锁文件与动态公共注册表对接。
 
 ## 已完成历史
 
