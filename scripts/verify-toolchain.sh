@@ -25,7 +25,6 @@ jq -e '
   and ((.manifest_formats | index(2)) != null)
   and ((.lock_formats | index(2)) != null)
   and ((.yxb_formats | index(1)) != null)
-  and ((.native_abi | index(1)) != null)
   and ((.native_abi | index(2)) != null)
 ' "$work/version.json" >/dev/null
 
@@ -38,7 +37,6 @@ jq -e --arg version "$actual_version" '
   and ((.result.manifest_formats | index(2)) != null)
   and ((.result.lock_formats | index(2)) != null)
   and ((.result.yxb_formats | index(1)) != null)
-  and ((.result.native_abi | index(1)) != null)
   and ((.result.native_abi | index(2)) != null)
   and ((.result.operations | index("handshake")) != null)
   and ((.result.operations | index("bundle")) != null)

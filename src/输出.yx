@@ -14,17 +14,17 @@
 
 令 开始毫秒：数 为 0；
 
-令 消息列：列 为 【】；
+令 消息列：列<任意> 为 【】；
 
-令 诊断列：列 为 【】；
+令 诊断列：列<任意> 为 【】；
 
-令 变更列：列 为 【】；
+令 变更列：列<任意> 为 【】；
 
-令 制品列：列 为 【】；
+令 制品列：列<任意> 为 【】；
 
-令 项目列：列 为 【】；
+令 项目列：列<任意> 为 【】；
 
-令 工作区汇总：典|空 为 空；
+令 工作区汇总：典<文，任意>|空 为 空；
 
 令 已有致命诊断：理 为 假；
 
@@ -35,7 +35,7 @@
     归 JSON.序列化（值）；
 终
 
-法 输出事件（事件：典） 则
+法 输出事件（事件：典<文，任意>） 则
     若 当前格式 等于 「json-lines」 则
         言 JSON.序列化（事件）；
     终
@@ -206,7 +206,7 @@
     终
 终
 
-公 法 结果（成功：理，退出码：数）：典 则
+公 法 结果（成功：理，退出码：数）：典<文，任意> 则
     令 结束阶段 为 「failed」；
     若 成功 则
         置 结束阶段 为 「complete」；
@@ -215,7 +215,7 @@
     若 耗时 小于 0 则
         置 耗时 为 0；
     终
-    定 报告：典 为 {「schema」：「https://yanxu.dev/schemas/yanbao-cli-output-v1.json」，「schema_version」：1，「type」：「result」，「command」：当前命令，「success」：成功，「exit_code」：退出码，「project_root」：当前项目根，「phase」：结束阶段，「diagnostics」：诊断列，「changes」：变更列，「artifacts」：制品列，「duration_ms」：耗时，「messages」：消息列}；
+    定 报告：典<文，任意> 为 {「schema」：「https://yanxu.dev/schemas/yanbao-cli-output-v1.json」，「schema_version」：1，「type」：「result」，「command」：当前命令，「success」：成功，「exit_code」：退出码，「project_root」：当前项目根，「phase」：结束阶段，「diagnostics」：诊断列，「changes」：变更列，「artifacts」：制品列，「duration_ms」：耗时，「messages」：消息列}；
     若 工作区汇总 不等于 空 则
         置 报告【「projects」】 为 项目列；
         置 报告【「workspace_summary」】 为 工作区汇总；
@@ -223,7 +223,7 @@
     归 报告；
 终
 
-公 法 完成（成功：理，退出码：数）：典 则
+公 法 完成（成功：理，退出码：数）：典<文，任意> 则
     定 最终结果 为 结果（成功，退出码）；
     若 当前格式 等于 「json」 或 当前格式 等于 「json-lines」 则
         言 JSON.序列化（最终结果）；
