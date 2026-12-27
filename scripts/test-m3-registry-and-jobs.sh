@@ -283,7 +283,7 @@ jq -e '
 test -f "$wave_ws/言序.workspace.lock"
 jq -e '
   .schema_version == 1
-  and .generator == "yanbao 1.0.0"
+  and (.generator | startswith("yanbao "))
   and (.members | length) == 4
   and all(.members[]; (.lock_sha256 | test("^[0-9a-f]{64}$")))
 ' "$wave_ws/言序.workspace.lock" >/dev/null

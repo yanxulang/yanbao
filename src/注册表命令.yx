@@ -10,6 +10,8 @@
 
 引「标准:路径」为 路径；
 
+引「标准:进程」为 进程；
+
 引「标准:文字」为 文字；
 
 引「核心.yx」为 核心；
@@ -17,6 +19,8 @@
 引「输出.yx」为 输出；
 
 引「事务.yx」为 事务；
+
+引「发现命令.yx」为 发现命令；
 
 法 含子串（文本：文，子串：文）：理 则
     归 长度（文字.分割（文本，子串）） 大于 1；
@@ -237,6 +241,134 @@
     输出.变更（变更种类，端点，动作描述 加 包名 加 「@」 加 版本，细节）；
 终
 
+法 从远端地址解析GitHub仓库（原始：文）：文 则
+    令 值 为 文字.修剪（原始）；
+    若 文字.终于（值，「.git」） 则
+        置 值 为 值【0：长度（值） 减 4】；
+    终
+    若 文字.始于（值，「git@github.com:」） 则
+        归 值【15：】；
+    终
+    若 文字.始于（值，「https://github.com/」） 则
+        归 值【19：】；
+    终
+    若 文字.始于（值，「http://github.com/」） 则
+        归 值【18：】；
+    终
+    若 文字.始于（值，「ssh://git@github.com/」） 则
+        归 值【21：】；
+    终
+    归 「」；
+终
+
+法 解析GitHub发布仓库（项目根：文，参数列：列<文>）：典 则
+    定 显式 为 文字.修剪（双名选项（参数列，「--repo」，「--仓库」））；
+    若 显式 不等于 「」 则
+        归 发现命令.解析GitHub仓库标识（显式）；
+    终
+    试 则
+        定 远端 为 进程.执行（「git」，【「remote」，「get-url」，「origin」】，项目根，5000）；
+        若 远端【「状态码」】 等于 0 则
+            定 推断 为 从远端地址解析GitHub仓库（远端【「标准输出」】）；
+            若 推断 不等于 「」 则
+                归 发现命令.解析GitHub仓库标识（推断）；
+            终
+        终
+    救 错误 则
+        定 忽略 为 错误.消息；
+    终
+    抛 「[PUBLISH_GITHUB_REPO_REQUIRED] 无法从 git origin 推断 GitHub 仓库，请显式传入 --repo <owner>/<repo>」；
+终
+
+法 GitHub发布单项（项目根：文，包名：文，版本：文，参数列：列<文>，演练：理，离线：理） 则
+    定 仓库 为 解析GitHub发布仓库（项目根，参数列）；
+    定 全名 为 仓库【「full_name」】；
+    定 标签名 为 「v」 加 版本；
+    定 接口基址 为 发现命令.GitHub接口基址（参数列）；
+    定 令牌 为 发现命令.GitHub令牌（参数列）；
+    定 资产名 为 包名 加 「-」 加 版本 加 「.yxp」；
+    定 摘要资产名 为 资产名 加 「.sha256」；
+    定 临时归档 为 路径.合并（路径.合并（项目根，「build」），「.yanbao-github-publish-」 加 资产名）；
+    文件.创建目录（路径.合并（项目根，「build」））；
+    事务.清理路径（临时归档）；
+    试 则
+        定 打包结果 为 核心.工程请求（{「operation」：「pack」，「path」：项目根，「output」：临时归档，「offline」：离线}）；
+        定 校验和 为 打包结果【「checksum」】；
+        若 演练 则
+            事务.清理路径（临时归档）；
+            输出.变更（「publish_dry_run」，「https://github.com/」 加 全名 加 「/releases/tag/」 加 标签名，「演练 GitHub 发布通过：」 加 包名 加 「@」 加 版本 加 「 → 」 加 全名 加 「 (」 加 标签名 加 「，未上传）」，{「package」：包名，「version」：版本，「repo」：全名，「tag」：标签名，「asset」：资产名，「checksum」：校验和，「bytes」：打包结果【「bytes」】，「entries」：打包结果【「entries」】}）；
+            归 空；
+        终
+        若 令牌 等于 「」 则
+            抛 「[GITHUB_TOKEN_REQUIRED] publish --github 需要通过 --token/--令牌 或 GITHUB_TOKEN/GH_TOKEN 提供 GitHub 访问令牌」；
+        终
+        定 通用首部：典<文，文> 为 {「Accept」：「application/vnd.github+json」，「Authorization」：「Bearer 」 加 令牌，「User-Agent」：「yanbao/1.1.0」，「X-GitHub-Api-Version」：「2022-11-28」}；
+        定 查已存 为 网络.请求字节（「GET」，接口基址 加 「/repos/」 加 全名 加 「/releases/tags/」 加 标签名，通用首部，空，核心.操作超时（「network」），1048576）；
+        若 查已存【「状态」】 等于 200 则
+            抛 「[PUBLISH_VERSION_EXISTS] GitHub 仓库 」 加 全名 加 「 已存在 Release 」 加 标签名；
+        终
+        定 创建首部：典<文，文> 为 {「Accept」：「application/vnd.github+json」，「Authorization」：「Bearer 」 加 令牌，「Content-Type」：「application/json」，「User-Agent」：「yanbao/1.1.0」，「X-GitHub-Api-Version」：「2022-11-28」}；
+        定 发布正文 为 「言序包 」 加 包名 加 「 」 加 标签名 加 「\n\n- 确定性归档：`」 加 资产名 加 「`\n- SHA-256：`」 加 校验和 加 「`\n- 安装：`yanbao add 」 加 全名 加 「`\n」；
+        定 创建体 为 字节.从文字（JSON.序列化（{「tag_name」：标签名，「name」：包名 加 「 」 加 标签名，「body」：发布正文，「draft」：假，「prerelease」：假}））；
+        定 创建响应 为 网络.请求字节（「POST」，接口基址 加 「/repos/」 加 全名 加 「/releases」，创建首部，创建体，核心.操作超时（「network」），1048576）；
+        若 创建响应【「状态」】 小于 200 或 创建响应【「状态」】 不小于 300 则
+            抛 「[PUBLISH_GITHUB_FAILED] 创建 GitHub Release 失败（HTTP 」 加 文字.从数（创建响应【「状态」】） 加 「）：」 加 文字.修剪（字节.转文字（创建响应【「正文」】））；
+        终
+        定 发布对象 为 JSON.解析（字节.转文字（创建响应【「正文」】））；
+        定 原始上传 为 发布对象【「upload_url」】；
+        定 上传基址 为 文字.分割（原始上传，「{」）【0】；
+        定 网页地址 为 发布对象【「html_url」】；
+        定 归档字节 为 文件.读取字节（临时归档）；
+        定 上传首部：典<文，文> 为 {「Accept」：「application/vnd.github+json」，「Authorization」：「Bearer 」 加 令牌，「Content-Type」：「application/gzip」，「User-Agent」：「yanbao/1.1.0」}；
+        定 上传一 为 网络.请求字节（「POST」，上传基址 加 「?name=」 加 发现命令.URL编码（资产名），上传首部，归档字节，核心.操作超时（「network」），1048576）；
+        若 上传一【「状态」】 小于 200 或 上传一【「状态」】 不小于 300 则
+            抛 「[PUBLISH_GITHUB_FAILED] 上传 .yxp 归档失败（HTTP 」 加 文字.从数（上传一【「状态」】） 加 「）」；
+        终
+        定 摘要字节 为 字节.从文字（校验和 加 「  」 加 资产名 加 「\n」）；
+        定 摘要首部：典<文，文> 为 {「Accept」：「application/vnd.github+json」，「Authorization」：「Bearer 」 加 令牌，「Content-Type」：「text/plain; charset=utf-8」，「User-Agent」：「yanbao/1.1.0」}；
+        定 上传二 为 网络.请求字节（「POST」，上传基址 加 「?name=」 加 发现命令.URL编码（摘要资产名），摘要首部，摘要字节，核心.操作超时（「network」），1048576）；
+        若 上传二【「状态」】 小于 200 或 上传二【「状态」】 不小于 300 则
+            抛 「[PUBLISH_GITHUB_FAILED] 上传 .sha256 校验文件失败（HTTP 」 加 文字.从数（上传二【「状态」】） 加 「）」；
+        终
+        事务.清理路径（临时归档）；
+        令 已标记主题 为 假；
+        试 则
+            定 主题查 为 网络.请求字节（「GET」，接口基址 加 「/repos/」 加 全名 加 「/topics」，通用首部，空，核心.操作超时（「network」），1048576）；
+            若 主题查【「状态」】 等于 200 则
+                定 主题数据 为 JSON.解析（字节.转文字（主题查【「正文」】））；
+                定 主题列：列<文> 为 【】；
+                令 已有包主题 为 假；
+                若 主题数据 是 典 且 有键（主题数据，「names」） 且 主题数据【「names」】 是 列 则
+                    逐 项 于 主题数据【「names」】 则
+                        若 项 是 文 则
+                            追加（主题列，项）；
+                            若 项 等于 「yanxu-package」 则
+                                置 已有包主题 为 真；
+                            终
+                        终
+                    终
+                终
+                若 非 已有包主题 则
+                    追加（主题列，「yanxu-package」）；
+                    定 主题写 为 网络.请求字节（「PUT」，接口基址 加 「/repos/」 加 全名 加 「/topics」，创建首部，字节.从文字（JSON.序列化（{「names」：主题列}）），核心.操作超时（「network」），1048576）；
+                    若 主题写【「状态」】 不小于 200 且 主题写【「状态」】 小于 300 则
+                        置 已标记主题 为 真；
+                    终
+                否则
+                    置 已标记主题 为 真；
+                终
+            终
+        救 错误 则
+            定 忽略主题错 为 错误.消息；
+        终
+        输出.制品（「github_release_package」，网页地址，校验和，「已发布到 GitHub Release：」 加 包名 加 「@」 加 版本 加 「 → 」 加 网页地址，{「package」：包名，「version」：版本，「repo」：全名，「tag」：标签名，「asset」：资产名，「topic_tagged」：已标记主题，「bytes」：打包结果【「bytes」】，「entries」：打包结果【「entries」】}）；
+        输出.变更（「package_published」，网页地址，「已完成 GitHub 包发布：」 加 网页地址，{「package」：包名，「version」：版本，「repo」：全名，「tag」：标签名，「checksum」：校验和，「topic_tagged」：已标记主题，「yanked」：假}）；
+    救 错误 则
+        事务.清理路径（临时归档）；
+        抛 错误；
+    终
+终
+
 公 法 发布单项（项目：文，参数列：列<文>） 则
     定 原始注册表 为 双名选项（参数列，「--registry」，「--注册表」）；
     定 演练 为 核心.有参数（参数列，「--dry-run」） 或 核心.有参数（参数列，「--演练」）；
@@ -245,6 +377,10 @@
     定 包名 为 校验名称段（信息【「name」】，「PUBLISH_PACKAGE_INVALID」，「包名」）；
     定 版本 为 校验名称段（信息【「version」】，「PUBLISH_PACKAGE_INVALID」，「版本」）；
     定 项目根 为 信息【「root」】；
+    若 核心.有参数（参数列，「--github」） 或 核心.有参数（参数列，「--GitHub」） 则
+        GitHub发布单项（项目根，包名，版本，参数列，演练，离线）；
+        归 空；
+    终
     定 令牌 为 注册表令牌（参数列）；
     若 是远程注册表（原始注册表） 且 令牌 不等于 「」 则
         远程发布单项（项目根，包名，版本，原始注册表，令牌，演练，离线）；
