@@ -70,7 +70,7 @@ jq -s -e '
     and .workspace_summary.passed == 4
     and .workspace_summary.failed == 0
     and .workspace_summary.jobs == 4
-    and .workspace_summary.effective_jobs == 1
+    and .workspace_summary.effective_jobs == 4
     and .workspace_summary.waves == 3
     and (.projects[0].wave == 1)
     and (.projects[1].wave == 1)
@@ -88,7 +88,7 @@ YANBAO_JOBS=8 ./yanbao check --manifest-path "$wave_ws" --workspace --message-fo
 jq -e '
   .success == true
   and .workspace_summary.jobs == 8
-  and .workspace_summary.effective_jobs == 1
+  and .workspace_summary.effective_jobs == 4
   and .workspace_summary.waves == 3
 ' "$tmp_root/wave-env.json" >/dev/null
 
@@ -97,7 +97,7 @@ YANBAO_JOBS=8 ./yanbao check --manifest-path "$wave_ws" --workspace --并发 2 -
 jq -e '
   .success == true
   and .workspace_summary.jobs == 2
-  and .workspace_summary.effective_jobs == 1
+  and .workspace_summary.effective_jobs == 2
   and .workspace_summary.waves == 3
 ' "$tmp_root/wave-override.json" >/dev/null
 
@@ -273,4 +273,147 @@ jq -e '
 test -f "$reg_dir/pkg-a/index.json"
 test -f "$reg_dir/pkg-b/index.json"
 
-printf '%s\n' "M3 workspace concurrency and local registry publish/yank tests passed"
+# 3. Unified workspace lockfile generation on workspace install
+./yanbao install --manifest-path "$wave_ws" --workspace -j 2 --message-format json \
+  > "$tmp_root/ws-install.json"
+jq -e '
+  .success == true
+  and ([.changes[].kind] | index("workspace_lock_updated") != null)
+' "$tmp_root/ws-install.json" >/dev/null
+test -f "$wave_ws/言序.workspace.lock"
+jq -e '
+  .schema_version == 1
+  and .generator == "yanbao 1.0.0"
+  and (.members | length) == 4
+  and all(.members[]; (.lock_sha256 | test("^[0-9a-f]{64}$")))
+' "$wave_ws/言序.workspace.lock" >/dev/null
+
+# 4. Authenticated remote HTTP/HTTPS registry publish & yank E2E (loopback mock server)
+if command -v python3 >/dev/null 2>&1; then
+  set +e
+  ./yanbao publish --manifest-path "$pub_lib" --registry "http://example.invalid" --token "tok-1" --message-format json \
+    > "$tmp_root/pub-insecure.json" 2>/dev/null
+  insecure_rc=$?
+  set -e
+  test "$insecure_rc" -eq 1
+  jq -e '.success == false and ([.diagnostics[].code] | index("PUBLISH_REGISTRY_INSECURE") != null)' "$tmp_root/pub-insecure.json" >/dev/null
+
+  port_file="$tmp_root/mock-reg.port"
+  state_file="$tmp_root/mock-reg.json"
+  python3 - "$port_file" "$state_file" <<'PYEOF' &
+import http.server, json, sys, pathlib
+
+port_file = pathlib.Path(sys.argv[1])
+state_file = pathlib.Path(sys.argv[2])
+packages = {}
+
+def save():
+    state_file.write_text(json.dumps(packages), encoding="utf-8")
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+    def check_auth(self):
+        if self.headers.get("Authorization") != "Bearer test-secret-token":
+            self.send_response(401)
+            self.end_headers()
+            self.wfile.write(b"unauthorized")
+            return False
+        return True
+    def do_PUT(self):
+        if not self.check_auth():
+            return
+        length = int(self.headers.get("Content-Length", "0"))
+        body = self.rfile.read(length)
+        if not self.path.startswith("/api/v1/packages/"):
+            self.send_response(404)
+            self.end_headers()
+            return
+        key = self.path[len("/api/v1/packages/"):]
+        if key in packages:
+            self.send_response(409)
+            self.end_headers()
+            self.wfile.write(b"exists")
+            return
+        packages[key] = {
+            "bytes": len(body),
+            "checksum": self.headers.get("X-Yanxu-Checksum", ""),
+            "yanked": False,
+            "reason": "",
+        }
+        save()
+        self.send_response(201)
+        self.end_headers()
+        self.wfile.write(b'{"ok":true}')
+    def do_POST(self):
+        if not self.check_auth():
+            return
+        length = int(self.headers.get("Content-Length", "0"))
+        payload = json.loads(self.rfile.read(length).decode("utf-8"))
+        if self.path.endswith("/yank"):
+            key = self.path[len("/api/v1/packages/"):-len("/yank")]
+            target = True
+        elif self.path.endswith("/unyank"):
+            key = self.path[len("/api/v1/packages/"):-len("/unyank")]
+            target = False
+        else:
+            self.send_response(404)
+            self.end_headers()
+            return
+        if key not in packages:
+            self.send_response(404)
+            self.end_headers()
+            self.wfile.write(b"not found")
+            return
+        packages[key]["yanked"] = target
+        packages[key]["reason"] = payload.get("reason", "")
+        save()
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b'{"ok":true}')
+
+server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+port_file.write_text(str(server.server_address[1]), encoding="utf-8")
+server.serve_forever()
+PYEOF
+  server_pid=$!
+  i=0
+  while [ ! -s "$port_file" ] && [ "$i" -lt 50 ]; do
+    sleep 0.1
+    i=$((i + 1))
+  done
+  reg_port="$(cat "$port_file")"
+  reg_url="http://127.0.0.1:$reg_port"
+
+  ./yanbao publish --manifest-path "$pub_lib" --registry "$reg_url" --token "test-secret-token" --dry-run --message-format json \
+    > "$tmp_root/remote-pub-dry.json"
+  jq -e '.success == true and ([.changes[].kind] | index("publish_dry_run") != null)' "$tmp_root/remote-pub-dry.json" >/dev/null
+
+  ./yanbao publish --manifest-path "$pub_lib" --registry "$reg_url" --token "test-secret-token" --message-format json \
+    > "$tmp_root/remote-pub.json"
+  jq -e '.success == true and ([.changes[].kind] | index("package_published") != null) and (.artifacts | length) == 1' "$tmp_root/remote-pub.json" >/dev/null
+  jq -e '."demo-pub/1.0.0".bytes > 0 and ."demo-pub/1.0.0".yanked == false' "$state_file" >/dev/null
+
+  set +e
+  ./yanbao publish --manifest-path "$pub_lib" --registry "$reg_url" --token "test-secret-token" --message-format json \
+    > "$tmp_root/remote-pub-dup.json" 2>/dev/null
+  dup_remote_rc=$?
+  set -e
+  test "$dup_remote_rc" -eq 1
+  jq -e '.success == false and ([.diagnostics[].code] | index("PUBLISH_VERSION_EXISTS") != null)' "$tmp_root/remote-pub-dup.json" >/dev/null
+
+  YANBAO_REGISTRY_TOKEN="test-secret-token" ./yanbao yank demo-pub --version 1.0.0 --registry "$reg_url" --reason "远程安全测试" --message-format json \
+    > "$tmp_root/remote-yank.json"
+  jq -e '.success == true and ([.changes[].kind] | index("package_yanked") != null)' "$tmp_root/remote-yank.json" >/dev/null
+  jq -e '."demo-pub/1.0.0".yanked == true' "$state_file" >/dev/null
+
+  YANBAO_REGISTRY_TOKEN="test-secret-token" ./yanbao yank demo-pub --version 1.0.0 --registry "$reg_url" --undo --message-format json \
+    > "$tmp_root/remote-unyank.json"
+  jq -e '.success == true and ([.changes[].kind] | index("package_unyanked") != null)' "$tmp_root/remote-unyank.json" >/dev/null
+  jq -e '."demo-pub/1.0.0".yanked == false' "$state_file" >/dev/null
+
+  kill "$server_pid" 2>/dev/null || true
+  wait "$server_pid" 2>/dev/null || true
+fi
+
+printf '%s\n' "M3/1.0 workspace parallel concurrency, unified workspace lockfile, and registry publish/yank tests passed"

@@ -13,25 +13,29 @@ if [ "${YANBAO_AUDIT_FAKE:-}" = 1 ]; then
   scenario=${YANBAO_AUDIT_SCENARIO:?}
   operation_log=${YANBAO_AUDIT_OPERATION_LOG:?}
   project_root=${YANBAO_AUDIT_PROJECT_ROOT:?}
-  request=$3
+  if [ "$3" = "--stdin" ] || [ "$3" = "--标准输入" ]; then
+    request=$(cat)
+  else
+    request=$3
+  fi
   case "$request" in
     *'"operation":"handshake"'*)
       printf '%s\n' handshake >> "$operation_log"
       case "$scenario" in
         old)
-          printf '%s\n' '{"protocol_version":1,"ok":true,"result":{"yanxu_version":"1.1.17","manifest_formats":[1,2],"lock_formats":[1,2],"yxb_formats":[1],"native_abi":[1,2]}}'
+          printf '%s\n' '{"protocol_version":1,"ok":true,"result":{"yanxu_version":"1.5.0","manifest_formats":[1,2],"lock_formats":[1,2],"yxb_formats":[1],"native_abi":[1,2]}}'
           ;;
         incomplete)
-          printf '{"protocol_version":1,"ok":true,"result":{"yanxu_version":"1.1.18","manifest_formats":[1,2],"lock_formats":[1,2],"yxb_formats":[1],"native_abi":[1,2],"operation_capabilities":{"audit":{"schema_version":1,"checks":%s}}}}\n' "$incomplete_checks"
+          printf '{"protocol_version":1,"ok":true,"result":{"yanxu_version":"1.5.0","manifest_formats":[1,2],"lock_formats":[1,2],"yxb_formats":[1],"native_abi":[1,2],"operation_capabilities":{"audit":{"schema_version":1,"checks":%s}}}}\n' "$incomplete_checks"
           ;;
         invalid-schema)
-          printf '{"protocol_version":1,"ok":true,"result":{"yanxu_version":"1.1.18","manifest_formats":[1,2],"lock_formats":[1,2],"yxb_formats":[1],"native_abi":[1,2],"operation_capabilities":{"audit":{"schema_version":2,"checks":%s}}}}\n' "$full_checks"
+          printf '{"protocol_version":1,"ok":true,"result":{"yanxu_version":"1.5.0","manifest_formats":[1,2],"lock_formats":[1,2],"yxb_formats":[1],"native_abi":[1,2],"operation_capabilities":{"audit":{"schema_version":2,"checks":%s}}}}\n' "$full_checks"
           ;;
         complete|inconsistent)
-          printf '{"protocol_version":1,"ok":true,"result":{"yanxu_version":"1.1.18","manifest_formats":[1,2],"lock_formats":[1,2],"yxb_formats":[1],"native_abi":[1,2],"operation_capabilities":{"audit":{"schema_version":1,"checks":%s}}}}\n' "$full_checks"
+          printf '{"protocol_version":1,"ok":true,"result":{"yanxu_version":"1.5.0","manifest_formats":[1,2],"lock_formats":[1,2],"yxb_formats":[1],"native_abi":[1,2],"operation_capabilities":{"audit":{"schema_version":1,"checks":%s}}}}\n' "$full_checks"
           ;;
         extra)
-          printf '{"protocol_version":1,"ok":true,"result":{"yanxu_version":"1.1.18","manifest_formats":[1,2],"lock_formats":[1,2],"yxb_formats":[1],"native_abi":[1,2],"operation_capabilities":{"audit":{"schema_version":1,"checks":%s},"future_operation":{"schema_version":7}}}}\n' "$extra_checks"
+          printf '{"protocol_version":1,"ok":true,"result":{"yanxu_version":"1.5.0","manifest_formats":[1,2],"lock_formats":[1,2],"yxb_formats":[1],"native_abi":[1,2],"operation_capabilities":{"audit":{"schema_version":1,"checks":%s},"future_operation":{"schema_version":7}}}}\n' "$extra_checks"
           ;;
         *) exit 91 ;;
       esac
