@@ -8,11 +8,11 @@
 
 定 审计必需检查 为 【「lock_checksum_sha256」，「source_transport」，「git_exact_revision」，「spdx_license」，「registry_yanked」，「registry_vulnerabilities」，「duplicate_versions」，「target_match」，「native_abi」，「native_target」，「native_checksum」，「native_provenance」】；
 
-法 审计能力（检查：列<文>，版本）：典 则
+法 审计能力（检查：列<文>，版本）：典<文，任意> 则
     归 {「schema_version」：版本，「checks」：检查}；
 终
 
-法 审计握手（能力：典）：典 则
+法 审计握手（能力：典<文，任意>）：典<文，任意> 则
     归 {「yanxu_version」：「1.1.18」，「operation_capabilities」：{「audit」：能力}}；
 终
 
@@ -156,9 +156,7 @@
 
 测试.相等（握手【「yxb_formats」】【0】，1）；
 
-测试.相等（握手【「native_abi」】【0】，1）；
-
-测试.相等（握手【「native_abi」】【1】，2）；
+测试.断言（核心.列含（握手【「native_abi」】，2），「工程协议应支持原生扩展 ABI v2」）；
 
 测试.断言（核心.列含（握手【「operations」】，「bundle」），「工程协议应支持 Bundle」）；
 

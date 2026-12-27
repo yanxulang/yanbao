@@ -26,7 +26,7 @@
     终
 终
 
-法 恢复新项目事务（布局：典） 则
+法 恢复新项目事务（布局：典<文，任意>） 则
     定 日志 为 事务.读日志（布局）；
     若 日志 是 典 则
         事务.验证日志字段（日志，【「schema_version」，「kind」，「phase」，「target」，「stage」，「backup」，「guard_lock」，「target_existed」，「manifest_existed」，「entry_existed」，「lock_existed」，「gitignore_existed」，「yanxu_dir_existed」，「manifest_text」，「entry_text」，「lock_text」，「gitignore_text」】）；
@@ -117,7 +117,7 @@
     事务.释放（布局）；
 终
 
-法 准备新项目事务（布局：典，参数列：列<文>） 则
+法 准备新项目事务（布局：典<文，任意>，参数列：列<文>） 则
     若 文件.存在（布局【「lock」】） 或 文件.存在（布局【「stage」】） 或 文件.存在（布局【「backup」】） 则
         若 非 使用恢复（参数列） 则
             抛 「[TXN001] 检测到未完成的项目创建事务；确认没有其他进程后使用 --recover」；
