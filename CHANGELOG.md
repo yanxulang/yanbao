@@ -1,5 +1,27 @@
 # 变更记录
 
+## 0.9.0
+
+### 全局独立 CLI 安装与卸载（`install -g` / `uninstall`）
+
+- 新增 `yanbao install -g` / `--global` / `--全局 [目录]`（不破坏现有项目级依赖安装 `yanbao install`）：将当前或指定言序工程编译为独立可执行文件并安装到全局命令目录（优先级：`--bin-dir`/`--目录` > `YANBAO_BIN_DIR` > `~/.local/bin` 或 `%USERPROFILE%\.local\bin`），支持 `--name`/`--名称`、`--runtime`、`--force`/`--强制` 与 `--debug`。
+- 严格校验全局命令名称合法性（禁止路径分隔符、`..`、空白与 `-` 开头），Windows 自动补齐 `.exe` 后缀；默认防覆盖既有命令（`INSTALL_EXISTS`），传入 `--force` 后覆盖安装。
+- 新增 `yanbao uninstall`（中文别名 `卸载`/`卸`）`<命令名> [--bin-dir/--目录 <目录>]` 安全卸载对应全局命令。
+- `yanbao build --standalone` 同步透传 `--runtime <路径>`，搭配言序 1.3.0 精简 `yanxu-runtime` 可自动产出约 8.8–12 MB 的独立 CLI 工具（如 `yanjian`）。
+
+### 兼容与安装
+
+- 最低运行环境保持为言序 1.1.17（100% 纯言序实现），推荐搭配言序 1.3.0 以获得精简独立运行时。清单格式 2、锁文件格式 2、工程协议 1、输出 Schema 1 均保持向后兼容。
+
+macOS 与 Linux 可固定安装本版本：
+
+```sh
+curl -fsSL https://get.yanxu.dev/yanbao | YANBAO_VERSION=0.9.0 sh
+```
+
+Windows PowerShell 可先设置`$env:YANBAO_VERSION = "0.9.0"`，再运行
+`irm https://get.yanxu.dev/yanbao/windows | iex`。
+
 ## 0.8.0
 
 ### 官方只读包注册表直连（`get.yanxu.dev`）
