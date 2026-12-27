@@ -3,13 +3,13 @@
 [![CI](https://github.com/YanXuLang/yanbao/actions/workflows/ci.yml/badge.svg)](https://github.com/YanXuLang/yanbao/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-c43b2f)](LICENSE)
 
-言包（`yanbao`）是言序的官方工程与包管理工具。自 0.2.0 起，命令层完全由言序语言编写；仓库不包含 Cargo 工程或 Rust 业务代码。言包依赖本机安装的言序 1.1.17 或更高版本，正式 Release 只包含由言序源码编译的 standalone，不再捆绑另一份运行时。
+言包（`yanbao`）是言序的官方工程与包管理工具。自 0.2.0 起，命令层完全由言序语言编写；仓库不包含 Cargo 工程或 Rust 业务代码。言包 1.0 正式版依赖本机安装的言序 1.5.0 或更高版本，全面采用言序原生标准库原语（无外部 `mkdir`/`mv`/`tar`/PowerShell 壳依赖），支持 `并候` 真并发工作区波次调度、统一 `言序.workspace.lock` 同步与带 Bearer 令牌的远程注册表发布/撤回；正式 Release 只包含由言序源码编译的 standalone，不再捆绑另一份运行时。
 
-言包负责命令分派、项目工作流、事务回滚、诊断和用户输出；`言序.toml`、`言序.lock`、完整依赖图、模块导出和 YXB 构建全部通过言序的版本化 JSON 工程协议完成。因此，言包不会复制第二套 TOML、语义化版本或依赖选择实现。
+言包负责命令分派、项目工作流、事务回滚、诊断和用户输出；`言序.toml`、`言序.lock`、完整依赖图、模块导出和 YXB 构建全部通过言序的版本化 JSON 工程协议（`--stdin` 传输）完成。因此，言包不会复制第二套 TOML、语义化版本或依赖选择实现。
 
 ## 安装
 
-请先安装言序 1.1.17 或更高版本，并确保`yanxu`在`PATH`中（也可设置`YANXU_BIN`）。安装器会在下载前检查本机言序；缺失或不兼容时立即终止。正式发行包只安装当前平台的`yanbao`独立应用，不会复制或覆盖言序运行时。
+请先安装言序 1.5.0 或更高版本，并确保`yanxu`在`PATH`中（也可设置`YANXU_BIN`）。安装器会在下载前检查本机言序；缺失或不兼容时立即终止。正式发行包只安装当前平台的`yanbao`独立应用，不会复制或覆盖言序运行时。
 
 macOS / Linux：
 
@@ -29,7 +29,7 @@ irm https://get.yanxu.dev/yanbao/windows | iex
 
 ## 源码运行
 
-参与开发时先安装言序 1.1.17 或更高版本，再克隆本仓库。Unix 使用`yanbao`，Windows 使用`yanbao.cmd`或`yanbao.ps1`：
+参与开发时先安装言序 1.5.0 或更高版本，再克隆本仓库。Unix 使用`yanbao`，Windows 使用`yanbao.cmd`或`yanbao.ps1`：
 
 ```sh
 ./yanbao --help
@@ -83,17 +83,18 @@ yanbao 诊
 
 `install`、`update`、`check`、`test`、`build`、`bundle`、`clean`、`doctor`、`outdated`、`pack`、`vendor`、`audit`与`publish`均支持工作区批量执行（`--workspace`），并支持：
 - 可重复的`--member <名称或路径>`（中文别名`--成员`）按成员包名或相对路径精确过滤工作区子集（缺匹配项以`WORKSPACE_MEMBER_NOT_FOUND`失败，未配合`--workspace`或与`-o`并用时以`CLI004`拒绝）；
-- 受控并发参数`-j` / `--jobs` / `--并发 <1..64>`（亦支持`YANBAO_JOBS`环境变量，命令行优先，非法值报`CLI009`，别名冲突报`CLI004`）与基于内部`path`依赖图的确定性拓扑波次调度（`project.wave`与`workspace_summary.jobs`/`effective_jobs`/`waves`），确保跨运行输出与事件顺序完全可复现；
+- 受控并发参数`-j` / `--jobs` / `--并发 <1..64>`（亦支持`YANBAO_JOBS`环境变量，命令行优先，非法值报`CLI009`，别名冲突报`CLI004`）与基于内部`path`依赖图的确定性拓扑波次调度（`project.wave`与`workspace_summary.jobs`/`effective_jobs`/`waves`），在言序 1.5.0 纤程并发（`并候`）支持下真正并行执行同波次独立成员，同时确保跨运行输出与事件顺序完全可复现；
 - `--keep-going`（中文别名`--继续执行`）在单个成员失败后继续执行其余成员并输出完整汇总与`WORKSPACE_PARTIAL_FAILURE`；
+- 工作区统一锁文件：工作区级`install`/`update`成功完成后在根目录原子生成`言序.workspace.lock`，汇总全部成员锁文件 SHA-256 摘要，便于 CI 缓存键与完整性校验；
 - 进程内工作区与项目元数据缓存，单次批量命令只执行一次`workspace`协议查询，免除每个成员的重复`inspect`子进程开销。
 
-本地与测试注册表闭环支持以下写入命令（出于安全边界，远程 HTTP/HTTPS 公开注册表写入仍以`PUBLISH_REGISTRY_UNSUPPORTED`拒绝）：
-- `yanbao publish --registry <本地目录或 file://> [--dry-run] [--offline] [--workspace]`（中文别名`发布`/`发`）：复用核心`pack`协议生成确定性 `.yxp` 归档与 SHA-256，防覆盖既有版本（`PUBLISH_VERSION_EXISTS`），原子写入`<registry>/<包>/<版本>/`、`<registry>/<包>/archives/<包>-<版本>.yxp`与带显式`yanked`/`vulnerabilities`字段的`index.json`；
-- `yanbao yank <包名> --version <版本> --registry <本地目录或 file://> [--undo] [--reason <原因>] [--dry-run]`（中文别名`撤回`/`撤`）：原子切换本地注册表`index.json`中的`yanked`状态，与`add --registry`、`vendor`、`install --offline`和`audit`（`AUDIT_YANKED`）构成完整离线可复现闭环。
+本地与动态远程注册表闭环支持以下写入命令（远程未携带令牌仍 fail-closed 以`PUBLISH_REGISTRY_UNSUPPORTED`拒绝；非环回明文`http://`以`PUBLISH_REGISTRY_INSECURE`拒绝）：
+- `yanbao publish --registry <本地目录、file:// 或 https://> [--token/--令牌 <令牌>] [--dry-run] [--offline] [--workspace]`（中文别名`发布`/`发`）：复用核心`pack`协议生成确定性 `.yxp` 归档与 SHA-256，本地模式采用言序原生`字节.Gzip解压`/`字节.Tar解包`零外链工具展开并防覆盖既有版本（`PUBLISH_VERSION_EXISTS`），远程模式携带`--token`/`YANBAO_REGISTRY_TOKEN` Bearer 鉴权执行`PUT /api/v1/packages/<包>/<版本>`；
+- `yanbao yank <包名> --version <版本> --registry <本地目录、file:// 或 https://> [--token/--令牌 <令牌>] [--undo] [--reason <原因>] [--dry-run]`（中文别名`撤回`/`撤`）：本地模式原子切换`index.json`中的`yanked`状态，远程模式调用`POST /api/v1/packages/<包>/<版本>/yank`或`/unyank`，与`add --registry`、`vendor`、`install --offline`和`audit`（`AUDIT_YANKED`）构成完整可复现闭环。
 
 `audit`默认拒绝`critical`和`high`发现，`medium`、`low`与`info`只报告而不改变成功状态。可用`--deny-level critical|high|medium|low|info|none`调整门禁；兼容选项`--deny-warnings`等价于`--deny-level medium`。`audit --json`是该命令的 JSON 输出简写，不能与`--message-format`同时使用。
 
-审计覆盖锁定内容 SHA-256、依赖来源、Git 精确修订与符号修订、SPDX 许可证、索引撤回与漏洞元数据、重复版本、目标架构，以及原生制品的 ABI、目标、校验和与签名/来源证明状态。`audit`只接受在工程协议握手和审计响应中完整声明并一致回显上述检查覆盖的核心；旧核心缺少能力字段、覆盖不完整或响应不一致时会以`AUDIT_CAPABILITY_MISSING`非零退出，避免把部分审计误报为通过。未知的扩展检查会被忽略；这项要求不影响其他命令继续使用最低言序 1.1.17。远程索引、制品和 Git 来源在访问前必须使用 HTTPS 或 SSH；本地路径和`file://`索引不受影响。索引未明确声明撤回或漏洞状态时会报告缺失元数据，不能把“未提供”当作“无风险”。
+审计覆盖锁定内容 SHA-256、依赖来源、Git 精确修订与符号修订、SPDX 许可证、索引撤回与漏洞元数据、重复版本、目标架构，以及原生制品的 ABI、目标、校验和与签名/来源证明状态。`audit`只接受在工程协议握手和审计响应中完整声明并一致回显上述检查覆盖的核心；旧核心缺少能力字段、覆盖不完整或响应不一致时会以`AUDIT_CAPABILITY_MISSING`非零退出，避免把部分审计误报为通过。未知的扩展检查会被忽略。远程索引、制品和 Git 来源在访问前必须使用 HTTPS 或 SSH；本地路径和`file://`索引不受影响。索引未明确声明撤回或漏洞状态时会报告缺失元数据，不能把“未提供”当作“无风险”。
 
 精确抑制使用可重复的`--suppress CODE@YYYY-MM-DD@reason`（中文别名`--抑制`），必须同时记录诊断代码、原因和 UTC 到期日。漏洞代码包含公告标识，例如`AUDIT_VULNERABILITY_YXSA_2026_0001`，因此一项抑制不会掩盖其他漏洞。抑制在到期当天仍有效；过期项不再掩盖原发现，并额外报告`AUDIT_SUPPRESSION_EXPIRED`。重复代码、空原因、非法日期、未知或畸形核心发现及冲突门禁配置都会以稳定审计代码失败。结构化结果中的`audit_summary`记录各严重度、拒绝数、抑制数和过期数，有效抑制另有`audit_suppressed`变更记录；未抑制且达到门禁的发现始终以`AUDIT_DENIED`和非零状态结束。
 
@@ -101,7 +102,7 @@ yanbao 诊
 `build --bundle` 生成 macOS `.app`、Windows GUI 应用目录或 Linux AppDir。开发官方
 多仓工作区时可用 `--gui-path /路径/yanxu-gui` 锁定本地言窗包，普通用户无需此选项。
 
-`outdated`与`update --dry-run`只生成更新计划而不改写锁文件；`pack`生成固定时间戳、顺序和元数据的 `.yxp`；`publish`/`yank`面向本地或`file://`测试注册表提供原子发布与撤回；`vendor`复制完整锁定图供脱离原始依赖位置恢复；`audit`复核校验和、来源、许可证、重复版本和原生制品，并按上述门禁策略决定退出状态。
+`outdated`与`update --dry-run`只生成更新计划而不改写锁文件；`pack`生成固定时间戳、顺序和元数据的 `.yxp`；`publish`/`yank`面向本地目录、`file://`与鉴权`https://`动态注册表提供原子发布与撤回；`vendor`复制完整锁定图供脱离原始依赖位置恢复；`audit`复核校验和、来源、许可证、重复版本和原生制品，并按上述门禁策略决定退出状态。
 
 ## 开发验证
 

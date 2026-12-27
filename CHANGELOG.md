@@ -1,5 +1,33 @@
 # 变更记录
 
+## 1.0.0
+
+### 1.0 正式稳定版：原生无外部壳依赖、真并发波次调度与远程注册表发布
+
+- **彻底告别外部壳进程**：
+  - `src/核心.yx` 升级至 `yanxu package protocol --stdin`（基于 `标准:进程.执行带输入`），消除长 JSON 命令行参数截断风险；
+  - `src/事务.yx` 全面切换至 `标准:文件.创建单目录` 与 `标准:文件.重命名`，彻底移除 `/bin/mkdir`、`/bin/mv`、`pwsh` 与 `powershell.exe` 外部进程封装；
+  - `src/注册表命令.yx` 全面切换至 `标准:字节.Gzip解压` 与 `标准:字节.Tar解包`，零依赖外部 `tar` 命令，跨 Linux / macOS / Windows 行为完全一致。
+- **真正的多核并发工作区波次调度**：基于 `yanxu 1.5.0` 的协作纤程与 OS 后台并发进程池，`有效并发数` 由占位 `1` 升级为 `min(-j/--jobs/--并发, 项目数)`，同一拓扑波次内的独立成员通过 `并候` 真正并行执行，并保持 JSON 事件与项目顺序 100% 确定性。
+- **统一工作区锁文件同步**：执行 `yanbao install --workspace` 或 `yanbao update --workspace` 成功后，在工作区根目录原子生成 `言序.workspace.lock`（记录 schema 版本、生成器与各成员 `言序.lock` 的 SHA-256 摘要）。
+- **动态远程 HTTP/HTTPS 注册表发布与撤回**：`publish` / `yank` 新增 `--token` / `--令牌`（及环境变量 `YANBAO_REGISTRY_TOKEN`），支持向带 Bearer 鉴权的 `https://`（及本地环回测试 `http://`）注册表端点推送确定性 `.yxp` 包与执行版本撤回/恢复；未显式提供令牌时仍默认安全失败关闭（`PUBLISH_REGISTRY_UNSUPPORTED`）。
+- **代码风格全面焕新**：全仓使用 `yanxu 1.5.0` 全新保留注释与优先级感知格式化器重新格式化，彻底清除冗余多层嵌套括号与控制字符。
+
+### 兼容与基线
+
+- 最低运行环境升级为 **言序 `1.5.0`**（100% 纯言序实现，零 Rust 业务代码），清单格式 2、锁文件格式 2、工程协议 1、输出 Schema 1 保持 100% 向后兼容。
+
+### 安装
+
+Linux / macOS：
+```sh
+curl -fsSL https://get.yanxu.dev/yanbao | YANBAO_VERSION=1.0.0 sh
+```
+Windows PowerShell 可先设置`$env:YANBAO_VERSION = "1.0.0"`，再运行
+```powershell
+irm https://get.yanxu.dev/yanbao.ps1 | iex
+```
+
 ## 0.9.0
 
 ### 全局独立 CLI 安装与卸载（`install -g` / `uninstall`）

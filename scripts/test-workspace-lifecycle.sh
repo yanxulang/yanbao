@@ -17,6 +17,15 @@ cat > "$wrapper" <<EOF
 #!/bin/sh
 set -eu
 if [ "\${1:-}" = "package" ] && [ "\${2:-}" = "protocol" ]; then
+  if [ "\${3:-}" = "--stdin" ]; then
+    payload="\$(cat)"
+    case "\$payload" in
+      *'"operation":"workspace"'*) printf '%s\n' workspace >> "$op_log" ;;
+      *'"operation":"inspect"'*) printf '%s\n' inspect >> "$op_log" ;;
+    esac
+    printf '%s' "\$payload" | "$YANXU_BIN" "\$@"
+    exit \$?
+  fi
   case "\${3:-}" in
     *'"operation":"workspace"'*) printf '%s\n' workspace >> "$op_log" ;;
     *'"operation":"inspect"'*) printf '%s\n' inspect >> "$op_log" ;;
