@@ -51,12 +51,17 @@
 - [x] 新增 `install -g`/`--global`/`--全局` 与 `uninstall`/`卸载`/`卸`，支持 `--name`/`--bin-dir`/`--runtime`/`--force`/`--debug`、路径穿越防线与 Windows `.exe` 自动补全；
 - [x] `build --standalone` 透传 `--runtime` 并无缝配合言序 1.3.0 精简 `yanxu-runtime`。
 
-## 1.0.0：原生零外链正式稳定版（当前发布线）
+## 1.0.0：原生零外链正式稳定版（已完成）
 
 - [x] 最低运行时基线升级至言序 `1.5.0`，工程协议全面迁移至 `yanxu package protocol --stdin`（基于 `标准:进程.执行带输入`），消除长 JSON 命令行参数截断风险；
 - [x] 事务锁与原子替换迁移至言序原生 `文件.创建单目录` / `文件.重命名`，本地注册表归档展开迁移至原生 `字节.Gzip解压` / `字节.Tar解包`，彻底移除 `/bin/mkdir`、`/bin/mv`、`tar`、`pwsh`/`powershell.exe` 外部进程依赖；
 - [x] 工作区波次调度接入言序 1.5.0 纤程并发（`并候`），同波次独立成员按 `-j`/`--jobs` 真实并行执行并保持确定性事件输出；
 - [x] 新增统一工作区锁文件（`言序.workspace.lock`）生成与带 Bearer 令牌鉴权（`--token`/`--令牌`/`YANBAO_REGISTRY_TOKEN`）的 HTTPS 动态注册表 `publish`/`yank` 支持。
+
+## 1.1.0：GitHub-as-Server 去中心化包生态（当前演进线）
+
+- [x] 新增 `yanbao search`（默认 `get.yanxu.dev` 静态索引 + `--live` GitHub API）、`yanbao info`（`.yxp` 快路径检测与 `言序.toml` 权限预览）与 `yanbao publish --github`（一键打包上传 `.yxp`/`.sha256` 至 GitHub Release 并标记 `yanxu-package` topic）；
+- [x] 架构长期规格见 [`docs/design/github-package-ecosystem.md`](design/github-package-ecosystem.md)。
 
 ## 已完成历史
 

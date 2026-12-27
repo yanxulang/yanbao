@@ -80,6 +80,12 @@
     若 输入 等于 「撤」 或 输入 等于 「撤回」 或 输入 等于 「yank」 则
         归 「yank」；
     终
+    若 输入 等于 「搜」 或 输入 等于 「搜索」 或 输入 等于 「search」 则
+        归 「search」；
+    终
+    若 输入 等于 「详」 或 输入 等于 「详情」 或 输入 等于 「info」 则
+        归 「info」；
+    终
     若 输入 等于 「版」 或 输入 等于 「version」 或 输入 等于 「--version」 或 输入 等于 「-V」 则
         归 「version」；
     终
@@ -151,10 +157,16 @@
         归 「yanbao audit [--deny-level <级别>] [--suppress <CODE@到期日@原因>] [--workspace] [--member <成员>] [-j <1..64>] [--keep-going] [选项]」；
     终
     若 命令 等于 「publish」 则
-        归 「yanbao publish --registry <本地目录、file:// 或 https://> [--token <令牌>] [--manifest-path <目录>] [--dry-run] [--offline] [--workspace] [--member <成员>] [-j <1..64>] [--keep-going]」；
+        归 「yanbao publish (--github [--repo <owner>/<repo>] | --registry <本地目录、file:// 或 https://>) [--token <令牌>] [--manifest-path <目录>] [--dry-run] [--offline] [--workspace] [--member <成员>] [-j <1..64>] [--keep-going]」；
     终
     若 命令 等于 「yank」 则
         归 「yanbao yank <包名> --version <版本> --registry <本地目录、file:// 或 https://> [--token <令牌>] [--undo] [--reason <原因>] [--dry-run]」；
+    终
+    若 命令 等于 「search」 则
+        归 「yanbao search [关键词] [--live|--实时] [--official-only|--仅官方] [--limit <1..50>] [--token <令牌>]」；
+    终
+    若 命令 等于 「info」 则
+        归 「yanbao info <包名或 owner/repo> [--token <令牌>]」；
     终
     若 命令 等于 「version」 则
         归 「yanbao version」；
@@ -203,10 +215,16 @@
         归 【「--help」，「-h」，「--offline」，「--workspace」，「--keep-going」，「--继续执行」，「--deny-warnings」，「--json」】；
     终
     若 命令 等于 「publish」 则
-        归 【「--help」，「-h」，「--offline」，「--dry-run」，「--演练」，「--workspace」，「--keep-going」，「--继续执行」】；
+        归 【「--help」，「-h」，「--github」，「--GitHub」，「--offline」，「--dry-run」，「--演练」，「--workspace」，「--keep-going」，「--继续执行」】；
     终
     若 命令 等于 「yank」 则
         归 【「--help」，「-h」，「--undo」，「--撤销」，「--dry-run」，「--演练」】；
+    终
+    若 命令 等于 「search」 则
+        归 【「--help」，「-h」，「--live」，「--实时」，「--official-only」，「--仅官方」】；
+    终
+    若 命令 等于 「info」 则
+        归 【「--help」，「-h」】；
     终
     归 【「--help」，「-h」】；
 终
@@ -231,10 +249,16 @@
         归 【「--manifest-path」，「--deny-level」，「--拒绝级别」，「--suppress」，「--抑制」，「--member」，「--成员」，「-j」，「--jobs」，「--并发」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
     终
     若 命令 等于 「publish」 则
-        归 【「--manifest-path」，「--registry」，「--注册表」，「--token」，「--令牌」，「--member」，「--成员」，「-j」，「--jobs」，「--并发」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
+        归 【「--manifest-path」，「--registry」，「--注册表」，「--repo」，「--仓库」，「--github-api」，「--token」，「--令牌」，「--member」，「--成员」，「-j」，「--jobs」，「--并发」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
     终
     若 命令 等于 「yank」 则
         归 【「--registry」，「--注册表」，「--token」，「--令牌」，「--version」，「--版本」，「--reason」，「--原因」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
+    终
+    若 命令 等于 「search」 则
+        归 【「--limit」，「--条数」，「--index-url」，「--github-api」，「--token」，「--令牌」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
+    终
+    若 命令 等于 「info」 则
+        归 【「--github-api」，「--token」，「--令牌」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
     终
     若 命令 等于 「install」 则
         归 【「--manifest-path」，「--name」，「--名称」，「--bin-dir」，「--目录」，「--runtime」，「--member」，「--成员」，「-j」，「--jobs」，「--并发」，「--timeout」，「--超时」，「--message-format」，「--消息格式」】；
@@ -255,14 +279,14 @@
 终
 
 法 最少位置数（命令：文）：数 则
-    若 命令 等于 「add」 或 命令 等于 「remove」 或 命令 等于 「why」 或 命令 等于 「yank」 或 命令 等于 「uninstall」 则
+    若 命令 等于 「add」 或 命令 等于 「remove」 或 命令 等于 「why」 或 命令 等于 「yank」 或 命令 等于 「uninstall」 或 命令 等于 「info」 则
         归 1；
     终
     归 0；
 终
 
 法 最多位置数（命令：文）：数 则
-    若 命令 等于 「new」 或 命令 等于 「add」 或 命令 等于 「remove」 或 命令 等于 「why」 或 命令 等于 「yank」 或 命令 等于 「install」 或 命令 等于 「uninstall」 或 命令 等于 「help」 则
+    若 命令 等于 「new」 或 命令 等于 「add」 或 命令 等于 「remove」 或 命令 等于 「why」 或 命令 等于 「yank」 或 命令 等于 「install」 或 命令 等于 「uninstall」 或 命令 等于 「help」 或 命令 等于 「search」 或 命令 等于 「info」 则
         归 1；
     终
     归 0；
@@ -393,6 +417,32 @@
     若 命令 等于 「uninstall」 则
         若 含项（已见，「--bin-dir」） 且 含项（已见，「--目录」） 则
             参数错误（「CLI004」，「--bin-dir 与 --目录是同一选项，不能同时使用」，命令）；
+        终
+    终
+    若 命令 等于 「search」 则
+        若 含项（已见，「--live」） 且 含项（已见，「--实时」） 则
+            参数错误（「CLI004」，「--live 与 --实时是同一选项，不能同时使用」，命令）；
+        终
+        若 含项（已见，「--official-only」） 且 含项（已见，「--仅官方」） 则
+            参数错误（「CLI004」，「--official-only 与 --仅官方是同一选项，不能同时使用」，命令）；
+        终
+        若 含项（已见，「--limit」） 且 含项（已见，「--条数」） 则
+            参数错误（「CLI004」，「--limit 与 --条数是同一选项，不能同时使用」，命令）；
+        终
+    终
+    若 命令 等于 「publish」 则
+        若 含项（已见，「--github」） 且 含项（已见，「--GitHub」） 则
+            参数错误（「CLI004」，「--github 与 --GitHub 是同一选项，不能同时使用」，命令）；
+        终
+        若 含项（已见，「--repo」） 且 含项（已见，「--仓库」） 则
+            参数错误（「CLI004」，「--repo 与 --仓库是同一选项，不能同时使用」，命令）；
+        终
+        定 是GH 为 含项（已见，「--github」） 或 含项（已见，「--GitHub」）；
+        若 是GH 且 （含项（已见，「--registry」） 或 含项（已见，「--注册表」）） 则
+            参数错误（「CLI004」，「--github 不能与 --registry/--注册表 同时使用」，命令）；
+        终
+        若 （含项（已见，「--repo」） 或 含项（已见，「--仓库」）） 且 非 是GH 则
+            参数错误（「CLI004」，「--repo/--仓库 必须与 --github 同时使用」，命令）；
         终
     终
 终

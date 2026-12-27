@@ -1,5 +1,14 @@
 # 变更记录
 
+## 1.1.0
+
+### GitHub-as-Server 去中心化包发现、详情预览与一键发布
+
+- **新增 `yanbao search`（中文别名 `搜` / `搜索`）**：默认从零服务器成本 CDN 静态索引 `https://get.yanxu.dev/packages/v1/community-index.json`（官方 24 库 + 全网 `topic:yanxu-package` 合规社区仓）秒级离线过滤检索，支持 `--official-only`/`--仅官方`、`--limit`/`--条数 <1..50>` 与 `--live`/`--实时` 直连 GitHub Search API（自动读取 `GITHUB_TOKEN`/`GH_TOKEN`，限流时返回稳定 `GITHUB_RATE_LIMITED` 诊断）。
+- **新增 `yanbao info`（中文别名 `详` / `详情`）**：查询 GitHub 仓库元数据、最新 `v*` 标签、Release `.yxp` 归档快路径状态，并读取根目录 `言序.toml` 提前展示包声明的 `[权限]` 摘要，在 `add` 安装前守住零权限安全底线。
+- **新增 `yanbao publish --github`**：复用核心 `pack` 确定性归档与校验和，自动从 `git origin` 或 `--repo <owner>/<repo>` 定位目标仓库，防覆盖既有 Release Tag（`PUBLISH_VERSION_EXISTS`），一键创建 GitHub Release 并上传 `<包名>-<版本>.yxp` 与 `.sha256` 校验文件，同时自动为仓库补齐 `yanxu-package` topic（支持 `--dry-run` 全程演练）。
+- **新增完整环回 Mock 端到端测试**：新增 `scripts/test-github-ecosystem.sh` 接入三通道 CI，完整覆盖 `search`、`search --live`、限流、`info`、`404`、`publish --github` 与资产上传。
+
 ## 1.0.0
 
 ### 1.0 正式稳定版：原生无外部壳依赖、真并发波次调度与远程注册表发布
