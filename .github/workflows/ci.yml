@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_call:
     inputs:
@@ -924,7 +925,7 @@ jobs:
             .ok == true and
             .result.dependencies["言窗"].package == "yanxu-gui" and
             .result.dependencies["言窗"].source == "path" and
-            .result.dependencies["言窗"].version == "^1.0"
+            .result.dependencies["言窗"].version == "^2.0"
           ' "$RUNNER_TEMP/yanbao-gui-inspect.json" >/dev/null
           ./yanbao check --manifest-path "$project"
           ./yanbao bundle --manifest-path "$project"
@@ -941,7 +942,7 @@ jobs:
               .result.dependencies["言窗"].package == "yanxu-gui" and
               .result.dependencies["言窗"].source == "registry" and
               .result.dependencies["言窗"].source_value == "https://get.yanxu.dev/packages/v1" and
-              .result.dependencies["言窗"].version == "^1.0"
+              .result.dependencies["言窗"].version == "^2.0"
             ' "$RUNNER_TEMP/yanbao-gui-registry-inspect.json" >/dev/null
             ./yanbao check --manifest-path "$registry_project"
           fi
