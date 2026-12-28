@@ -59,7 +59,7 @@ if ($AssetDir -and -not [System.IO.Directory]::Exists($AssetDir)) {
 }
 $Yanxu = if ($env:YANXU_BIN) { $env:YANXU_BIN } else { "yanxu" }
 if (-not (Get-Command $Yanxu -ErrorAction SilentlyContinue)) {
-    throw "Yanbao installation failed: Yanxu 1.5.0 or newer is required; install yanxu or set YANXU_BIN"
+    throw "Yanbao installation failed: Yanxu 2.0.0 or newer is required; install yanxu or set YANXU_BIN"
 }
 $env:YANXU_BIN = $Yanxu
 $ToolchainProbe = Invoke-Utf8Process $Yanxu "version --json"
@@ -74,10 +74,10 @@ try {
 } catch {
     throw "Yanbao installation failed: invalid installed Yanxu version report"
 }
-$MinimumYanxuVersion = [version]"1.5.0"
+$MinimumYanxuVersion = [version]"2.0.0"
 $MinimumPrerelease = $YanxuCoreVersion -eq $MinimumYanxuVersion -and $YanxuWithoutBuild.Contains("-")
 if ($YanxuCoreVersion -lt $MinimumYanxuVersion -or $MinimumPrerelease) {
-    throw "Yanbao installation failed: Yanxu 1.5.0 or newer is required; found $ReportedYanxuVersion"
+    throw "Yanbao installation failed: Yanxu 2.0.0 or newer is required; found $ReportedYanxuVersion"
 }
 try {
     $InstallDir = [System.IO.Path]::GetFullPath($InstallDir)

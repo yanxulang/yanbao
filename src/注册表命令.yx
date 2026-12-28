@@ -302,12 +302,12 @@
         若 令牌 等于 「」 则
             抛 「[GITHUB_TOKEN_REQUIRED] publish --github 需要通过 --token/--令牌 或 GITHUB_TOKEN/GH_TOKEN 提供 GitHub 访问令牌」；
         终
-        定 通用首部：典<文，文> 为 {「Accept」：「application/vnd.github+json」，「Authorization」：「Bearer 」 加 令牌，「User-Agent」：「yanbao/1.1.0」，「X-GitHub-Api-Version」：「2022-11-28」}；
+        定 通用首部：典<文，文> 为 {「Accept」：「application/vnd.github+json」，「Authorization」：「Bearer 」 加 令牌，「User-Agent」：「yanbao/2.0.0」，「X-GitHub-Api-Version」：「2022-11-28」}；
         定 查已存 为 网络.请求字节（「GET」，接口基址 加 「/repos/」 加 全名 加 「/releases/tags/」 加 标签名，通用首部，空，核心.操作超时（「network」），1048576）；
         若 查已存【「状态」】 等于 200 则
             抛 「[PUBLISH_VERSION_EXISTS] GitHub 仓库 」 加 全名 加 「 已存在 Release 」 加 标签名；
         终
-        定 创建首部：典<文，文> 为 {「Accept」：「application/vnd.github+json」，「Authorization」：「Bearer 」 加 令牌，「Content-Type」：「application/json」，「User-Agent」：「yanbao/1.1.0」，「X-GitHub-Api-Version」：「2022-11-28」}；
+        定 创建首部：典<文，文> 为 {「Accept」：「application/vnd.github+json」，「Authorization」：「Bearer 」 加 令牌，「Content-Type」：「application/json」，「User-Agent」：「yanbao/2.0.0」，「X-GitHub-Api-Version」：「2022-11-28」}；
         定 发布正文 为 「言序包 」 加 包名 加 「 」 加 标签名 加 「\n\n- 确定性归档：`」 加 资产名 加 「`\n- SHA-256：`」 加 校验和 加 「`\n- 安装：`yanbao add 」 加 全名 加 「`\n」；
         定 创建体 为 字节.从文字（JSON.序列化（{「tag_name」：标签名，「name」：包名 加 「 」 加 标签名，「body」：发布正文，「draft」：假，「prerelease」：假}））；
         定 创建响应 为 网络.请求字节（「POST」，接口基址 加 「/repos/」 加 全名 加 「/releases」，创建首部，创建体，核心.操作超时（「network」），1048576）；
@@ -319,13 +319,13 @@
         定 上传基址 为 文字.分割（原始上传，「{」）【0】；
         定 网页地址 为 发布对象【「html_url」】；
         定 归档字节 为 文件.读取字节（临时归档）；
-        定 上传首部：典<文，文> 为 {「Accept」：「application/vnd.github+json」，「Authorization」：「Bearer 」 加 令牌，「Content-Type」：「application/gzip」，「User-Agent」：「yanbao/1.1.0」}；
+        定 上传首部：典<文，文> 为 {「Accept」：「application/vnd.github+json」，「Authorization」：「Bearer 」 加 令牌，「Content-Type」：「application/gzip」，「User-Agent」：「yanbao/2.0.0」}；
         定 上传一 为 网络.请求字节（「POST」，上传基址 加 「?name=」 加 发现命令.URL编码（资产名），上传首部，归档字节，核心.操作超时（「network」），1048576）；
         若 上传一【「状态」】 小于 200 或 上传一【「状态」】 不小于 300 则
             抛 「[PUBLISH_GITHUB_FAILED] 上传 .yxp 归档失败（HTTP 」 加 文字.从数（上传一【「状态」】） 加 「）」；
         终
         定 摘要字节 为 字节.从文字（校验和 加 「  」 加 资产名 加 「\n」）；
-        定 摘要首部：典<文，文> 为 {「Accept」：「application/vnd.github+json」，「Authorization」：「Bearer 」 加 令牌，「Content-Type」：「text/plain; charset=utf-8」，「User-Agent」：「yanbao/1.1.0」}；
+        定 摘要首部：典<文，文> 为 {「Accept」：「application/vnd.github+json」，「Authorization」：「Bearer 」 加 令牌，「Content-Type」：「text/plain; charset=utf-8」，「User-Agent」：「yanbao/2.0.0」}；
         定 上传二 为 网络.请求字节（「POST」，上传基址 加 「?name=」 加 发现命令.URL编码（摘要资产名），摘要首部，摘要字节，核心.操作超时（「network」），1048576）；
         若 上传二【「状态」】 小于 200 或 上传二【「状态」】 不小于 300 则
             抛 「[PUBLISH_GITHUB_FAILED] 上传 .sha256 校验文件失败（HTTP 」 加 文字.从数（上传二【「状态」】） 加 「）」；
