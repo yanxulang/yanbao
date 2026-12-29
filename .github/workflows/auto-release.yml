@@ -49,7 +49,8 @@ jobs:
           fi
           version="$(sed -n 's/^版本 = "\([^"]*\)"$/\1/p' 言序.toml)"
           test -n "$version"
-          grep -Fqx "## $version" CHANGELOG.md
+          version_regex="${version//./\\.}"
+          grep -Eq "^## ${version_regex}( |$)" CHANGELOG.md
           tag="v$version"
           should_release=false
           git config user.name "github-actions[bot]"
@@ -57,10 +58,26 @@ jobs:
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
             git fetch origin "refs/tags/$tag:refs/tags/$tag"
             tagged_commit="$(git rev-list -n 1 "$tag")"
-            test "$tagged_commit" = "$GITHUB_SHA" || {
-              echo "版本 $version 已由另一提交使用；禁止移动既有标签" >&2
-              exit 1
-            }
+            if [[ "$tagged_commit" != "$GITHUB_SHA" ]]; then
+              if ! git merge-base --is-ancestor "$tagged_commit" "$GITHUB_SHA"; then
+                echo "版本 $version 已由非主线提交使用；禁止恢复" >&2
+                exit 1
+              fi
+              unexpected_paths="$(
+                git diff --name-only "$tagged_commit" "$GITHUB_SHA" |
+                  while IFS= read -r path; do
+                    case "$path" in
+                      .github/workflows/auto-release.yml|.github/workflows/release.yml) ;;
+                      *) printf '%s\n' "$path" ;;
+                    esac
+                  done
+              )"
+              if [[ -n "$unexpected_paths" ]]; then
+                echo "既有标签之后包含非发行工作流变更，拒绝恢复：" >&2
+                printf '%s\n' "$unexpected_paths" >&2
+                exit 1
+              fi
+            fi
             # GraphQL variables must reach gh literally.
             # shellcheck disable=SC2016
             release_state="$(gh api graphql \
