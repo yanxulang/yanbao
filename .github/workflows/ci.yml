@@ -199,7 +199,7 @@ jobs:
           jq -e \
             --arg version "$version" \
             --arg minimum "$minimum" \
-            --arg commit "$GITHUB_SHA" \
+            --arg commit "$(git rev-parse HEAD)" \
             --arg manifest_sha "$manifest_sha" \
             --arg target "$target" \
             --arg archive "$(basename "$archive")" \
@@ -447,7 +447,7 @@ jobs:
           echo "构建元数据脚本执行通过"
           if ! jq -e \
             --arg version "$YANBAO_EXPECTED_VERSION" \
-            --arg commit "$GITHUB_SHA" \
+            --arg commit "$(git rev-parse HEAD)" \
             --arg compiler_version "$YANXU_EXPECTED_VERSION" \
             --arg compiler_ref "refs/tags/v$YANXU_EXPECTED_VERSION" \
             --arg compiler_commit "$YANXU_EXPECTED_COMMIT" \
